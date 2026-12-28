@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방제 가지 지도</title>
+<meta name="claude:search" content="Korean study page for herbs and formulas in Traditional Chinese Medicine. Formula families shown as building blocks that add or remove herbs, a pathology-to-formula chart, a meridian and acupoint map with confluent points and five shu points, an 83 formula table with chief, deputy, assistant and envoy roles, and an herb index. Tapping any formula, herb or acupoint opens an explanation. Light background with colored herb tiles.">
+<style>
+:root{--ink:#1b2620;--mute:#5d6b63;--line:#d8e0da;--soft:#f2f6f2;--green:#1f5b45;--red:#b7321f}
+*{box-sizing:border-box}html{scroll-padding-top:60px;color-scheme:light}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:940px;margin:auto;padding:0 14px}
+header{background:var(--green);color:#fff;padding:20px 0 16px}header h1{margin:0;font-size:28px}header p{margin:4px 0 0;opacity:.9;font-size:15px}
+#tabs{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}#tabs .w{display:grid;grid-template-columns:repeat(6,1fr);padding:0}
+#tabs a{text-align:center;padding:13px 2px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}#tabs a[aria-current]{color:var(--green);box-shadow:inset 0 -3px var(--green)}
+main{padding-bottom:60px}h2{font-size:21px;margin:30px 0 6px}h3{font-size:16px;margin:18px 0 8px;color:var(--green)}
+.why{background:var(--soft);border-radius:10px;padding:10px 14px;margin:8px 0 12px}.m,small{color:var(--mute);font-size:13.5px}small{display:block}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+.tiles{display:flex;flex-wrap:wrap;gap:5px}
+.t{border:1.5px solid #9db3a5;background:#fff;color:var(--ink);border-radius:7px;padding:5px 10px;font-size:14.5px;font-style:normal;line-height:1.3;min-height:34px}
+.t.base{background:#e7f0ea}.t.add{background:#ffe27a;border-color:#c79a00;font-weight:700}.t.up{background:#ffc9a8;border-color:#c4622d;font-weight:700}.t.del{border-style:dashed;color:#8a8f8c;text-decoration:line-through;background:#fafafa}
+i.t{display:inline-block;min-height:0;padding:2px 8px;font-size:12.5px}
+.hid .fam .add,.hid .fam .up,.hid .fam .del{color:transparent}.hid .fam .seen.add,.hid .fam .seen.up{color:var(--ink)}.hid .fam .seen.del{color:#8a8f8c}
+.f{border:0;background:none;color:var(--green);font-weight:700;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;text-align:left}.f small{display:inline;text-decoration:none}
+.rootrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--green);border-radius:12px;padding:10px 12px}.rootrow .f{font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 6px}.key{display:flex;gap:5px;flex-wrap:wrap}
+.jump{display:flex;flex-wrap:wrap;gap:6px}.jump button{border:1px solid var(--line);background:var(--soft);border-radius:20px;padding:6px 12px;font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0;text-align:left;vertical-align:top}thead th{color:var(--mute);font-size:13px;font-weight:500}
+tbody th{width:150px}td:last-child{font-size:14.5px}.ch th{width:110px}b.j{color:var(--red)}
+input[type=search],select{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}input[type=search]{flex:1;min-width:200px}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}.hg button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 10px;text-align:left;position:relative;color:var(--ink)}.hg span{display:block;font-size:12.5px;color:var(--mute)}.hg em{position:absolute;top:8px;right:9px;font-style:normal;font-size:12px;color:var(--red)}
+dialog{border:0;border-radius:16px;padding:0;width:min(96vw,620px);max-height:90vh;color:var(--ink);background:#fff}dialog::backdrop{background:#0007}
+.dh{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);z-index:2}.dh button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 14px;min-height:40px}
+#body{padding:4px 18px 24px}#body h2{margin:2px 0}.py{margin:0;color:var(--mute)}.lead{font-size:18px;font-weight:600;background:var(--soft);padding:12px 14px;border-radius:10px}
+.hr th{width:110px}.ro th{width:40px;font-size:18px}.r0{color:var(--red)}.r1{color:#a86b00}.r2{color:#1d5aa8}.r3{color:var(--mute)}
+.fix li{margin:8px 0}
+.flow{display:grid;grid-template-columns:auto repeat(4,1fr);gap:5px;align-items:center}.flow b{font-size:12px;color:var(--mute)}.flow button{border:1.5px solid #9db3a5;border-radius:9px;padding:8px 2px;font-weight:700;font-size:13.5px;min-height:64px;color:var(--ink)}.flow .yin{background:#e8eef9}.flow .yang{background:#fff1d6}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}.pair{border:2px solid var(--green);border-radius:12px;padding:4px 12px 10px}.pair h3{margin:8px 0}.pair h3 small{display:inline;font-weight:400}.pair em{display:inline-block;width:34px;font-style:normal;font-size:12px;color:var(--mute)}.pair>div{margin:8px 0}.pair>div>small{margin-left:38px}
+.os th{width:auto;padding-right:6px}.os td{padding:5px 3px}.os .t{padding:4px 6px;font-size:13.5px;white-space:nowrap}
+.t.e0{background:#dcefd8}.t.e1{background:#fbdcd5}.t.e2{background:#fbefc4}.t.e3{background:#eeeef0}.t.e4{background:#d9e6f7}
+</style><style>.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 11px;font-size:14px;min-height:36px;color:var(--ink)}.chips [aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.bwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;padding:4px}.br{display:block;width:100%;height:auto;margin:auto}.br .ln{fill:none;stroke:#f2b6b6;stroke-width:4}.br .ln.g{stroke:#bdf0b0}.br .ln.big{stroke-width:9}.br rect{fill:#f2b6b6}.br .g rect{fill:#c4fab8}.br .root ellipse{fill:#b3b3f7}.br text{text-anchor:middle;font-size:15px;fill:#111}.br text.b{font-weight:700}.br text.s{font-size:12px}.br text.l{text-anchor:start;font-size:14.5px}.br .nd,.br .leaf{cursor:pointer}.br .nd:focus-visible rect{stroke:var(--red);stroke-width:3}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin:0 4px 0 8px;background:#f2b6b6}.dot.g{background:#c4fab8}td small.j{color:var(--red)}</style></head><body>
+<div style="background:#164534;color:#fff"><div style="max-width:940px;margin:auto;padding:7px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><a href="../" style="color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.14)">← 자료실</a><span style="font-weight:700;font-size:15.5px">방제 가지 지도</span><span style="margin-left:auto;font-size:13px;opacity:.85">2026. 12. 27. · v3</span></div></div>
+
+<header><div class="w"><h1>방제 가지 지도</h1><p>기본방에 약을 끼우고 빼면 처방이 이어집니다. 처방·약·혈 이름을 누르면 설명이 열립니다.</p></div></header>
+<nav id="tabs" aria-label="화면"><div class="w"><a href="#map">가지 그림</a><a href="#kw">언제 쓰나</a><a href="#block">블록표</a><a href="#list">83방</a><a href="#herb">본초</a><a href="#note">확인</a></div></nav>
+<main class="w"><div id="v-block"></div><div id="v-map"></div><div id="v-kw"></div><div id="v-list"></div><div id="v-herb"></div>
+<div id="v-note"><h2>시험 전에 확인할 곳</h2><p class="why">수업 자료끼리, 또는 일반 방제학 교재와 다르게 적힌 부분입니다. 시험에서 쓰는 교재 기준으로 한 번 더 확인하세요.</p><ul class="fix">
+<li><b>생맥산</b>: 구성표 한 곳에 「인삼 반하 + 오미자」로 적혀 있습니다. 인삼·<b>맥문동</b>·오미자가 맞아 여기서는 맥문동으로 넣었습니다.</li>
+<li><b>진무탕</b>: 한 장 정리에 「계지를 빼고 부자·건강」으로 되어 있습니다. 교재 구성은 부자·복령·백출·<b>생강·백작</b>이라 그대로 따랐습니다.</li>
+<li><b>당귀사역탕</b>: 강의 그림에는 생강이 남아 있습니다. 교재 구성에는 생강이 없어 뺐습니다(당귀·계지·작약·세신·감초·통초·대조).</li>
+<li><b>반하사심탕의 군약</b>: 83방 위계표는 황련, 여러 교재는 <b>반하</b>를 군약으로 봅니다. 「83방」 화면의 군신좌사는 위계표를 따랐습니다.</li>
+<li><b>Bai He Gu Jin Tang</b>: 위계표의 「BAI HU」는 백합(Bai He)의 오자로 보입니다.</li>
+<li><b>군신좌사 자체</b>: 고전마다 다르게 배정합니다. 강의 자료도 처방을 이해하는 도구로 보라고 설명합니다. 시험용으로는 위계표 하나를 정해 외우세요.</li></ul>
+<h2>강명기 정리본에서 확인할 곳</h2><ul class="fix"><li>「언제 쓰나」는 드라이브의 강명기 설명집 방제 정리본(01_본초_방제.md)의 원본 정리 부분을 짧게 옮긴 것입니다. 원본 책과 직접 대조하지는 않았습니다.</li><li><b>사역산</b> 줄의 「대황 10분 이내」는 사역산에 대황이 없어 뺐습니다.</li><li><b>사군자탕</b> 「사물탕+황기·백출·복령·감초」는 구성(인삼·백출·복령·감초)과 맞지 않아 뺐습니다.</li><li><b>교태환</b>은 정리본에 심음허로 되어 있습니다. 교재는 보통 심신불교로 봅니다.</li></ul><h2>바탕 자료</h2><p>수업 자료(기본 처방, 블록 변방, 영계출감 정리, 처방 구성표, 본초 기운 설명, 군신좌사)와 HB Kim의 83 CALE Formulas Hierarchy(2014)를 쉬운 말로 다시 정리했습니다. 83방 밖의 변방, 본초 기운과 핵심 설명은 일반 교과 지식으로 채웠습니다. 개인 학습용입니다.</p></div></main>
+<dialog id="dlg" aria-label="설명"><div class="dh"><button id="back">← 이전</button><span></span><button id="close">닫기</button></div><div id="body"></div></dialog>
+<script>// 83방: 번호|한글|병음|분류|군|신|좌|사|한 줄 주치·감별
+const F83=`
+1|계지탕|Gui Zhi Tang|해표|계지|백작|생강,대조|감초|풍한 표허: 오풍, 땀이 난다, 맥 부완
+2|상국음|Sang Ju Yin|해표|상엽,국화|연교,박하,길경,행인|노근|감초|풍열 초기: 기침이 주증, 열은 가볍다
+3|은교산|Yin Qiao San|해표|금은화,연교|길경,우방자,박하,담두시|형개,담죽엽,노근,감초||풍열 초기: 발열·인후통이 주증
+4|시갈해기탕|Chai Ge Jie Ji Tang|해표|시호,갈근|강활,백지,황금,석고|길경,백작|감초,생강,대조|삼양 합병: 열이 오르는데 두통·안와통
+5|인삼패독산|Ren Shen Bai Du San|해표|강활,독활|천궁,시호,박하|길경,지각,전호,생강|인삼,복령,감초|기허한 사람의 풍한습 감모
+6|대승기탕|Da Cheng Qi Tang|사하|대황|망초|후박,지실||양명 부실: 비·만·조·실 모두
+7|소승기탕|Xiao Cheng Qi Tang|사하|대황|후박,지실|||비·만·실, 조(燥)는 심하지 않다
+8|조위승기탕|Tiao Wei Cheng Qi Tang|사하|대황|망초|감초||조·실, 비·만은 적다
+9|윤장환|Run Chang Wan|사하|마자인,도인|당귀,생지황|지각||혈허·진액 부족 변비
+10|마자인환|Ma Zi Ren Wan|사하|마자인|행인,백작|대황,후박,지실||위열·장조(비약): 소변이 잦고 변이 굳다
+11|소시호탕|Xiao Chai Hu Tang|화해|시호|황금|반하,생강,인삼,대조,감초||소양증: 한열왕래, 흉협고만, 구고, 현맥
+12|사역산|Si Ni San|화해|시호|지실|백작|감초|간비불화, 양기 울체로 손발만 차다
+13|소요산|Xiao Yao San|화해|시호|당귀,백작|백출,복령,감초|생강,박하|간울 + 혈허 + 비허
+14|반하사심탕|Ban Xia Xie Xin Tang|화해|황련|황금,반하,건강|인삼,대조|감초|한열착잡: 심하비, 구토, 장명
+15|백호탕|Bai Hu Tang|청열|석고|지모|감초|갱미|기분 실열: 대열·대갈·대한·맥홍대
+16|황련해독탕|Huang Lian Jie Du Tang|청열|황련|황금|황백,치자||삼초 화독: 고열, 번조, 섬어, 구내 창
+17|사심탕|Xie Xin Tang|청열|대황|황련,황금|||심·위 화성: 토혈·육혈, 변비
+18|청위산|Qing Wei San|청열|황련|승마|목단피,생지황,당귀||위화: 치통, 잇몸 붓고 피
+19|도적산|Dao Chi San|청열|목통|생지황|담죽엽|감초|심화가 소장으로: 혀 창, 소변 붉고 아프다
+20|용담사간탕|Long Dan Xie Gan Tang|청열|용담초|황금,치자,시호|목통,차전자,택사,생지황,당귀|감초|간담 실화·하초 습열: 협통, 구고, 귀
+21|백두옹탕|Bai Tou Weng Tang|청열|백두옹|황련,황백|진피(秦皮)||열독 이질: 피가 고름보다 많다
+22|청호별갑탕|Qing Hao Bie Jia Tang|청허열|청호,별갑|생지황,지모|목단피||열병 뒤 잠복열: 밤 발열, 아침 식음, 무한
+23|당귀육황탕|Dang Gui Liu Huang Tang|청허열|당귀,생지황,숙지황|황련,황금,황백|황기||음허화왕 도한
+24|이중환|Li Zhong Wan|온리|건강|인삼|백출|감초|중초 허한: 설사, 복통, 희온희안
+25|오수유탕|Wu Zhu Yu Tang|온리|오수유|생강|인삼|대조|위한 구토, 궐음 두정통
+26|소건중탕|Xiao Jian Zhong Tang|온리|이당|계지,백작|생강,대조|감초|중초 허한 복통, 누르면 편하다
+27|대건중탕|Da Jian Zhong Tang|온리|화초|건강|인삼,이당||중초 대한: 심한 복통, 구토
+28|사역탕|Si Ni Tang|온리|부자|건강|감초||소음 한화·망양: 사지궐냉, 맥미
+29|사군자탕|Si Jun Zi Tang|보기|인삼|백출|복령|감초|비위 기허의 기본
+30|삼령백출산|Shen Ling Bai Zhu San|보기|인삼,백출,복령,감초|산약,의이인,백편두,연자|사인|길경|비허 습성 설사
+31|보중익기탕|Bu Zhong Yi Qi Tang|보기|황기|인삼,백출,감초|당귀,진피|승마,시호|중기하함: 탈항·자궁하수, 기허발열
+32|옥병풍산|Yu Ping Feng San|보기|황기|백출|방풍||표허 자한, 감기에 잘 걸림
+33|생맥산|Sheng Mai San|보기|인삼|맥문동|오미자||기음양허: 땀 많고 갈증, 마른기침
+34|사물탕|Si Wu Tang|보혈|숙지황|당귀|백작,천궁||영혈 허체: 월경 불순의 기본
+35|당귀보혈탕|Dang Gui Bu Xue Tang|보혈|황기|당귀|||혈허 발열, 맥 홍대하나 눌러 허 (황기:당귀=5:1)
+36|팔진탕|Ba Zhen Tang|기혈쌍보|인삼,숙지황|백출,복령,백작,당귀|천궁,감초|생강,대조|기혈 양허
+37|십전대보탕|Shi Quan Da Bu Tang|기혈쌍보|인삼,숙지황|백출,복령,백작,당귀,황기,육계|감초,천궁|생강,대조|기혈 양허 + 차다
+38|귀비탕|Gui Pi Tang|기혈쌍보|인삼,황기,백출,감초|당귀,용안육,산조인,원지|복령,목향|생강,대조|심비 양허: 불면·건망, 비불통혈 출혈
+39|육미지황환|Liu Wei Di Huang Wan|보음|숙지황|산수유,산약|복령,목단피,택사||신음허: 3보 3사
+40|좌귀환|Zuo Gui Wan|보음|숙지황|산수유,구기자,산약,녹각교,구판교|우슬,토사자||신 진음 부족, 보만 하고 사는 없다
+41|백합고금탕|Bai He Gu Jin Tang|보음|백합,생지황,숙지황|맥문동,현삼|패모,길경,당귀,백작|감초|폐신음허: 마른기침, 객혈, 인후 건조
+42|금궤신기환|Jin Gui Shen Qi Wan|보양|부자,계지|생지황,산수유,산약|복령,목단피,택사||신양허: 요슬 냉, 소변 이상
+43|우귀환|You Gui Wan|보양|부자,육계,녹각교|숙지황,산수유,산약,구기자,토사자,두충|당귀||신양 부족·명문화쇠
+44|사신환|Si Shen Wan|고삽|보골지|육두구|오수유,오미자|생강,대조|오경설사(새벽 설사), 비신양허
+45|금쇄고정환|Jin Suo Gu Jing Wan|고삽|사원질려|연자,연수,검실|용골,모려||신허 유정·활정
+46|고경환|Gu Jing Wan|고삽|구판,백작|황금,황백|향부자,춘피||음허 혈열 붕루 (열)
+47|완대탕|Wan Dai Tang|고삽|백출,산약|인삼,창출,차전자,백작|진피,시호,형개|감초|비허 간울 대하: 희고 묽다
+48|산조인탕|Suan Zao Ren Tang|안신|산조인|천궁|복령,지모|감초|간혈 부족 허번 불면, 맥 현세
+49|황련아교탕|Huang Lian E Jiao Tang|안신|황련,아교|황금,백작|계자황||심신불교: 상열, 불면, 맥 세삭
+50|감맥대조탕|Gan Mai Da Zao Tang|안신|부소맥|감초,대조|||장조: 자주 슬퍼하고 운다
+51|월국환|Yue Ju Wan|이기|창출,천궁|향부자|치자,신곡||육울(기·혈·화·습·식·담)
+52|반하후박탕|Ban Xia Hou Po Tang|이기|반하,후박|복령,소엽|생강||매핵기
+53|소자강기탕|Su Zi Jiang Qi Tang|이기|소자|반하,후박|진피,전호,육계,당귀|소엽,생강,대조,감초|상실하허 천해
+54|귤피죽여탕|Ju Pi Zhu Ru Tang|이기|진피,죽여|인삼,생강|감초,대조||위허 유열: 딸꾹질, 구역
+55|도핵승기탕|Tao He Cheng Qi Tang|활혈|도인,대황|계지|망초|감초|하초 축혈: 소복 급결
+56|혈부축어탕|Xue Fu Zhu Yu Tang|활혈|도인,홍화,천궁|당귀,적작,생지황,우슬|시호,지각,길경|감초|흉중 어혈: 가슴 고정통
+57|온경탕|Wen Jing Tang|활혈|오수유,계지|당귀,천궁,백작,아교,맥문동|목단피,인삼,생강,반하|감초|충임 허한 + 어혈: 붕루, 저녁 미열
+58|생화탕|Sheng Hua Tang|활혈|당귀|천궁,도인|포강|감초,황주|산후 오로 정체, 소복 냉통
+59|계지복령환|Gui Zhi Fu Ling Wan|활혈|계지,복령|적작|목단피,도인|봉밀|부인 징괴, 임신 중 출혈
+60|단삼음|Dan Shen Yin|활혈|단삼|단향|사인||혈어기체 심·위통
+61|괴화산|Huai Hua San|지혈|괴화|측백엽,형개|지각||장풍 하혈(치질), 선홍색
+62|교애탕|Jiao Ai Tang|지혈|아교,애엽|생지황,당귀,백작,천궁|감초||충임 허손 붕루·태루
+63|소활락단|Xiao Huo Luo Dan|거풍|초오,천오|남성|유향,몰약,지룡||풍한습 + 담어 비통 (체력이 있어야)
+64|소풍산|Xiao Feng San|거풍|형개,방풍,우방자,선퇴|창출,고삼,목통,석고,지모|생지황,당귀,흑지마|감초|풍진·습진: 가렵고 진물
+65|진간식풍탕|Zhen Gan Xi Feng Tang|식풍|우슬|대자석,용골,모려|구판,백작,현삼,천동,인진,천련자,맥아|감초|간양 화풍: 어지럼, 중풍 전조. 보음·잠양이 강하다
+66|천마구등음|Tian Ma Gou Teng Yin|식풍|천마,조구등|석결명|치자,황금,익모초,우슬,두충,상기생,야교등,복신||간양 편항: 두통, 불면
+67|행소산|Xing Su San|치조|행인,소엽|전호,길경,지각|반하,진피,복령|생강,대조,감초|양조(가을의 찬 건조)
+68|맥문동탕|Mai Men Dong Tang|치조|맥문동|인삼|갱미,대조,감초,반하||폐위 음허: 기가 거슬러 기침
+69|평위산|Ping Wei San|화습|창출|후박|진피|감초,생강,대조|습체 비위: 배가 그득, 설태 백니
+70|곽향정기산|Huo Xiang Zheng Qi San|화습|곽향|후박,진피,소엽,백지|반하,대복피,백출,복령,길경|감초,생강,대조|외감 풍한 + 내상 습체: 곽란
+71|팔정산|Ba Zheng San|거습|구맥,편축|활석,차전자,목통|치자,대황|등심초,감초|습열 하주: 열림, 혈림
+72|오령산|Wu Ling San|이수|택사|복령,저령|백출,계지||방광 기화 불리: 갈증, 물 마시면 토, 소변불리
+73|저령탕|Zhu Ling Tang|이수|저령|복령,택사|활석|아교|수열호결 + 음허: 혈림
+74|오피산|Wu Pi San|이수|상백피,생강피|복령피|진피,대복피||피수: 온몸 부종
+75|진무탕|Zhen Wu Tang|온화수습|부자|백출,복령|생강,백작||신양허 수범: 부종, 어지럼, 심계
+76|견비탕|Juan Bi Tang|거풍습|강활,방풍|당귀,백작,황기|강황|감초,생강,대조|상지·어깨 풍습비
+77|이진탕|Er Chen Tang|거담|반하,진피|복령|감초|생강,오매|습담의 기본
+78|온담탕|Wen Dan Tang|거담|반하|죽여|지실,진피,복령,감초|생강,대조|담열 내요: 불면, 심번, 잘 놀람
+79|청기화담환|Qing Qi Hua Tan Wan|거담|담남성|황금,과루인|반하,지실,진피,복령,행인||열담 해수: 누런 가래
+80|패모과루산|Bei Mu Gua Lou San|거담|패모|과루|천화분,복령,진피,길경||조담: 가래가 뱉기 어렵다
+81|반하백출천마탕|Ban Xia Bai Zhu Tian Ma Tang|거담|반하,천마|백출|진피,복령|감초,생강,대조|풍담 상요: 어지럼, 두통
+82|지수산|Zhi Sou San|거담|자완,백부|백전,길경|진피,형개|감초|외감 뒤 남은 기침, 인후 가려움
+83|보화환|Bao He Wan|소식|산사|신곡,나복자|반하,진피,복령,연교,맥아||식적: 트림, 신물, 배 그득
+`;
+// 본초: 이름|병음|분류|기운(한열·방향·보사·조습)|핵심
+const HB=`
+마황|Ma Huang|해표|따뜻·흩음·사·조|땀구멍을 연다. 튼튼한 사람의 외감에. 평천·이수
+계지|Gui Zhi|해표|따뜻·흩음|데워서 땀을 낸다. 온경통맥·화기행수. 약한 사람도 가능
+생강|Sheng Jiang|해표|따뜻·흩음|해표, 온위지구, 반하 독 완화
+소엽|Zi Su Ye|해표|따뜻·흩음|해표 + 행기관중
+형개|Jing Jie|해표|약간 따뜻·흩음|풍한·풍열 모두. 태우면 지혈(형개수)
+방풍|Fang Feng|해표|약간 따뜻·흩음|풍약의 윤제. 거풍제습
+강활|Qiang Huo|해표|따뜻·흩음·조|상반신·태양경 풍습
+백지|Bai Zhi|해표|따뜻·흩음·조|양명경(이마) 두통, 코, 배농
+세신|Xi Xin|해표|뜨거움·흩음|소음 두통, 온폐화음
+박하|Bo He|해표|서늘·흩음|풍열, 인후, 소간
+우방자|Niu Bang Zi|해표|차고 흩음|인후, 투진
+선퇴|Chan Tui|해표|서늘·흩음|가려움, 발진, 쉰 목소리
+상엽|Sang Ye|해표|서늘·가벼움|폐열 기침, 눈
+국화|Ju Hua|해표|서늘·가벼움|두목, 간열
+담두시|Dan Dou Chi|해표|서늘·흩음|표사와 번조
+갈근|Ge Gen|해표|서늘·올림|뒷목 뻣뻣, 생진, 설사
+시호|Chai Hu|해표|서늘·올리고 흩음|소양 화해, 소간해울, 승양
+승마|Sheng Ma|해표|서늘·올림|승양거함, 청열해독, 양명 인경
+석고|Shi Gao|청열|대한·내림|기분열, 위열, 갈증
+지모|Zhi Mu|청열|차고 윤|청열하면서 자음
+치자|Zhi Zi|청열|차고 내림|삼초열을 소변으로, 번조
+노근|Lu Gen|청열|차고 윤|폐위열, 생진
+담죽엽|Dan Zhu Ye|청열|차고 내림|심열을 소변으로
+황금|Huang Qin|청열|차고 조|상초(폐)·소장, 안태
+황련|Huang Lian|청열|차고 조|중초(심·위), 지구, 지리
+황백|Huang Bai|청열|차고 조|하초(신·방광), 허열
+용담초|Long Dan Cao|청열|대한·내림|간담 실화, 하초 습열
+고삼|Ku Shen|청열|차고 조|습열 가려움, 이질
+생지황|Sheng Di Huang|청열|차고 윤|청열량혈, 자음생진
+현삼|Xuan Shen|청열|차고 윤|자음, 인후, 연견
+목단피|Mu Dan Pi|청열|서늘|양혈 + 활혈, 무한 골증
+적작|Chi Shao|청열|서늘·흩음|양혈 산어 지통
+금은화|Jin Yin Hua|청열|차고 가벼움|해독, 풍열, 옹종
+연교|Lian Qiao|청열|서늘·가벼움|해독 산결, 심열, 창가성약
+백두옹|Bai Tou Weng|청열|차고|열독 이질
+진피(秦皮)|Qin Pi|청열|차고 거둠|이질, 눈 (귤껍질 진피와 다름)
+청호|Qing Hao|청열|차고 흩음|음분 복열, 학질
+대황|Da Huang|사하|대한·내림·사·조|공하, 청열, 축어. 임신 주의
+망초|Mang Xiao|사하|대한·내림·사|굳은 변을 무르게. 음허·진액부족 금기
+마자인|Huo Ma Ren|사하|평·윤|장을 적셔 통변
+독활|Du Huo|거풍습|따뜻·흩음·조|하반신 풍습, 소음 두통
+천오|Chuan Wu|거풍습|대열·유독|풍한습 비통
+초오|Cao Wu|거풍습|대열·유독|풍한습 비통
+상기생|Sang Ji Sheng|거풍습|평|간신 보, 강근골, 안태
+곽향|Huo Xiang|화습|약간 따뜻·흩음|화습 지구, 서습
+창출|Cang Zhu|화습|따뜻·흩음·조|습 제거가 백출보다 강하다
+후박|Hou Po|화습|따뜻·내림·조|행기 조습, 창만
+사인|Sha Ren|화습|따뜻|행기 화습, 안태
+복령|Fu Ling|이수|평·내림|습을 빼서 비를 돕는다. 안신
+복령피|Fu Ling Pi|이수|평|피부 부종
+저령|Zhu Ling|이수|평·내림|이수 작용이 강하다
+택사|Ze Xie|이수|차고 내림|신·방광 습열
+의이인|Yi Yi Ren|이수|서늘|건비삼습, 비증, 옹
+차전자|Che Qian Zi|이수|차고 내림|이수통림, 지사, 눈
+활석|Hua Shi|이수|차고 내림|통림, 서습
+목통|Mu Tong|이수|차고 내림|심·소장 열, 통유
+구맥|Qu Mai|이수|차고 내림|열림·혈림
+편축|Bian Xu|이수|약간 차다|통림
+등심초|Deng Xin Cao|이수|약간 차다|심열, 통림
+인진|Yin Chen Hao|이수|약간 차다|황달
+통초|Tong Cao|이수|약간 차다|통림, 통유
+부자|Fu Zi|온리|대열·유독|회양구역, 보화조양
+건강|Gan Jiang|온리|뜨거움·지킴|중초를 데움, 온폐화음
+포강|Pao Jiang|온리|따뜻·거둠|온경지혈
+육계|Rou Gui|온리|대열·달다|하초 명문화, 인화귀원
+오수유|Wu Zhu Yu|온리|뜨거움·내림|간위 한증, 구토, 궐음두통
+화초|Hua Jiao|온리|뜨거움|중초 한통, 구충
+진피|Chen Pi|이기|따뜻·조|이기건비, 조습화담
+지실|Zhi Shi|이기|약간 차다·내림|파기소적, 비만
+지각|Zhi Ke|이기|약간 차다|지실보다 완만, 관흉
+목향|Mu Xiang|이기|따뜻·통함|비위 대장 기체
+향부자|Xiang Fu|이기|평·통함|간기울결, 조경
+단향|Tan Xiang|이기|따뜻|가슴·위의 냉통
+천련자|Chuan Lian Zi|이기|차고|간기 통증 (소독)
+대복피|Da Fu Pi|이기|약간 따뜻·내림|행기 이수
+산사|Shan Zha|소식|약간 따뜻|고기 체, 어혈
+신곡|Shen Qu|소식|따뜻|술·곡식 체
+맥아|Mai Ya|소식|평|전분 체, 회유, 소간
+나복자|Lai Fu Zi|소식|평·내림|밀가루 체, 거담 강기
+괴화|Huai Hua|지혈|서늘|대장 출혈
+측백엽|Ce Bai Ye|지혈|서늘·거둠|혈열 출혈
+애엽|Ai Ye|지혈|따뜻|온경지혈, 안태
+천궁|Chuan Xiong|활혈|따뜻·올리고 흩음|혈중 기약, 두통
+단삼|Dan Shen|활혈|약간 차다|활혈거어, 청심
+도인|Tao Ren|활혈|평·윤|파혈, 윤장
+홍화|Hong Hua|활혈|따뜻|활혈통경
+우슬|Niu Xi|활혈|평·내림|혈과 화를 아래로, 무릎
+익모초|Yi Mu Cao|활혈|약간 차다|조경, 이수
+유향|Ru Xiang|활혈|따뜻|활혈행기 지통
+몰약|Mo Yao|활혈|평|산어 지통
+강황|Jiang Huang|활혈|따뜻|어깨·팔 통증
+반하|Ban Xia|화담|따뜻·내림·조|조습화담, 강역지구, 산결. 유독(법제)
+남성|Tian Nan Xing|화담|따뜻·조·유독|풍담
+담남성|Dan Nan Xing|화담|서늘|열담, 경련
+과루|Gua Lou|화담|차고 윤|열담, 관흉, 통변
+과루인|Gua Lou Ren|화담|차고 윤|윤폐화담, 윤장
+패모|Chuan Bei Mu|화담|서늘·윤|조담, 결핵성 기침
+죽여|Zhu Ru|화담|서늘|담열, 구역, 심번
+길경|Jie Geng|화담|평·올림|폐기 선통, 배농, 인경(위로)
+전호|Qian Hu|화담|약간 차다·내림|강기거담, 풍열
+백전|Bai Qian|화담|약간 따뜻·내림|강기거담
+행인|Xing Ren|지해평천|약간 따뜻·내림·윤|기침, 윤장
+소자|Zi Su Zi|지해평천|따뜻·내림|강기평천, 윤장
+백부|Bai Bu|지해평천|약간 따뜻·윤|신구 해수
+자완|Zi Wan|지해평천|약간 따뜻·윤|화담지해
+상백피|Sang Bai Pi|지해평천|차고 내림|폐열 천해, 이수
+산조인|Suan Zao Ren|안신|평·거둠|간혈 보, 불면, 땀
+원지|Yuan Zhi|안신|따뜻|심신 교통, 거담
+용골|Long Gu|안신|평·거두고 누름|잠양, 고삽
+모려|Mu Li|안신|서늘·누름|잠양, 연견, 고삽
+복신|Fu Shen|안신|평|복령 중 안신에 치우침
+야교등|Ye Jiao Teng|안신|평|양혈안신
+부소맥|Fu Xiao Mai|안신|서늘|양심, 지한
+대자석|Dai Zhe Shi|식풍|차고 무겁게 내림|평간 강역
+석결명|Shi Jue Ming|식풍|차고 누름|평간잠양, 눈
+천마|Tian Ma|식풍|평|식풍지경, 어지럼
+조구등|Gou Teng|식풍|서늘|간열 식풍. 늦게 넣는다
+지룡|Di Long|식풍|차고 통함|통락, 천식
+인삼|Ren Shen|보기|약간 따뜻·보|원기 대보, 생진, 안신. 깊은 곳의 기
+황기|Huang Qi|보기|약간 따뜻·올림·보|표의 기, 고표지한, 승양, 생기
+백출|Bai Zhu|보기|따뜻·보·조|비를 보해 습을 없앤다
+산약|Shan Yao|보기|평·보|폐·비·신
+감초|Gan Cao|보기|평·완만·보|조화제약, 보중, 해독
+대조|Da Zao|보기|따뜻·보|보중, 양혈안신
+이당|Yi Tang|보기|따뜻·달다·보|건중, 완급지통
+갱미|Geng Mi|보기|평|위기 보호
+백편두|Bai Bian Dou|보기|약간 따뜻|건비화습, 서습
+봉밀|Feng Mi|보기|평·윤|보중, 윤조, 환제 결합
+당귀|Dang Gui|보혈|따뜻·윤·보|보혈 + 활혈. 혈의 요약
+숙지황|Shu Di Huang|보혈|약간 따뜻·윤·보|보혈, 자음, 익정
+백작|Bai Shao|보혈|약간 차다·거둠|양혈유간, 근육 긴장 완화
+아교|E Jiao|보혈|평·윤|보혈 지혈 자음
+용안육|Long Yan Rou|보혈|따뜻·보|심비 보혈
+맥문동|Mai Men Dong|보음|약간 차다·윤|폐·위·심 음
+천동|Tian Men Dong|보음|차고 윤|폐·신 음
+백합|Bai He|보음|약간 차다·윤|윤폐, 청심
+구기자|Gou Qi Zi|보음|평·보|간신 음혈, 눈
+구판|Gui Ban|보음|차고 보|자음잠양
+구판교|Gui Ban Jiao|보음|차고 보|진음 보
+별갑|Bie Jia|보음|차고|자음, 퇴증열, 연견
+흑지마|Hei Zhi Ma|보음|평·윤|간신, 윤장
+계자황|Ji Zi Huang|보음|평·윤|양음 (달인 뒤 섞음)
+녹각교|Lu Jiao Jiao|보양|따뜻·보|정혈과 양
+토사자|Tu Si Zi|보양|평·보|신양·음 모두, 고정
+두충|Du Zhong|보양|따뜻·보|간신, 요통, 안태
+보골지|Bu Gu Zhi|보양|따뜻·거둠|비신양, 오경설사
+사원질려|Sha Yuan Zi|보양|따뜻·거둠|보신고정, 눈
+생강피|Sheng Jiang Pi|이수|서늘|피부 부종
+천화분|Tian Hua Fen|청열|차고 윤|생진지갈, 배농
+오미자|Wu Wei Zi|고삽|따뜻·거둠|새는 것(기침·땀·정·설사)을 모은다, 안신
+산수유|Shan Zhu Yu|고삽|약간 따뜻·거둠|간신 보 + 고삽
+연자|Lian Zi|고삽|평·거둠|비신, 심
+연수|Lian Xu|고삽|평·거둠|고신삽정
+검실|Qian Shi|고삽|평·거둠|비신, 대하
+육두구|Rou Dou Kou|고삽|따뜻·거둠|삽장지사
+춘피|Chun Pi|고삽|차고 거둠|대하, 붕루
+오매|Wu Mei|고삽|평·거둠|수렴, 생진, 구충
+황주|Huang Jiu|기타|따뜻·흩음|약력을 돌림
+`;
+// 블록: 뿌리와 가감. [id,이름,부모,[더함],[뺌],[늘림],83번,설명]
+const BL=[
+{t:'계지탕 블록',why:'겉(표)을 데워 영위를 맞추는 방. 작약을 늘리면 속을 데우고, 마황·갈근을 끼우면 해표가 강해진다.',root:['gz','계지탕',['계지','백작','생강','대조','감초'],1],v:[
+ ['온리 (속을 데움)',[['gzg','계지가계탕','gz',[],[],['계지'],0,'계지 증량. 양허로 기가 치밀어 오름(분돈), 두통'],
+  ['gzs','계지가작약탕','gz',[],[],['백작'],0,'작약 증량. 자주 배가 아프고 당긴다'],
+  ['xj','소건중탕','gzs',['이당'],[],[],26,'가작약탕 + 이당. 허약하고 예민한 아이의 반복 복통'],
+  ['dgj','당귀건중탕','xj',['당귀'],[],[],0,'냉해서 생기는 월경통, 산후 허약'],
+  ['hqj','황기건중탕','xj',['황기'],[],[],0,'건중 + 땀이 많다'],
+  ['gqj','귀기건중탕','xj',['황기','당귀'],[],[],0,'땀이 많고 혈도 허하다'],
+  ['dgs','당귀사역탕','gz',['당귀','세신','통초'],['생강'],[],0,'혈허에 한사: 손발이 차고 맥이 끊어질 듯 가늘다'],
+  ['sh','쌍화탕','gz',['황기','당귀','숙지황','천궁'],[],[],0,'황기건중 계열 + 사물. 과로 뒤 몸살']]],
+ ['해표 (마황·갈근 끼우기)',[['ggt','갈근탕','gz',['갈근','마황'],[],[],0,'풍한 + 뒷목 뻣뻣, 땀 없음'],
+  ['gm','계마각반탕','gz',['마황','행인'],[],[],0,'계지탕과 마황탕을 반씩'],
+  ['mh','마황탕','gm',[],['백작','생강','대조'],[],0,'풍한 표실: 땀 없음, 천식, 맥 부긴'],
+  ['mxg','마행감석탕','mh',['석고'],['계지'],[],0,'마황탕에서 계지 빼고 석고. 폐열 천해, 발열'],
+  ['xql','소청룡탕','gz',['마황','세신','건강','반하','오미자'],['생강','대조'],[],0,'표한 + 속의 수음: 묽은 가래, 기침']]],
+ ['활혈·비증',[['gzfl','계지복령환','gz',['적작','복령','목단피','도인'],['백작','생강','대조','감초'],[],59,'계지·작약 + 도인·목단피·복령. 어혈 징괴 (작약은 적작)'],
+  ['gsz','계지작약지모탕','gz',['마황','백출','지모','방풍','부자'],['대조'],[],0,'관절이 붓고 아프며 열감과 습']]]]},
+{t:'복령·계지·감초 블록 (수습)',why:'백출·복령·감초는 사군자탕과 같다. 인삼을 계지로 바꾸고 복령을 늘리면 보기제가 이수제로 바뀐다.',root:['lg','영계출감탕',['복령','계지','백출','감초'],0],v:[
+ ['가감',[['wl','오령산','lg',['저령','택사'],['감초'],[],72,'+저령·택사, -감초. 소변불리, 갈증, 물 마시면 토'],
+  ['zl','저령탕','wl',['활석','아교'],['백출','계지'],[],73,'열이 있고 음이 상함: 혈림 (데우지 않는다)'],
+  ['zw','진무탕','lg',['부자','생강','백작'],['계지','감초'],[],75,'-계지, +부자. 신양허 부종·어지럼']]]]},
+{t:'이진탕 블록 (담)',why:'비허 → 습 → 담. 담이 어디에 있느냐에 따라 약을 끼운다.',root:['ec','이진탕',['반하','진피','복령','감초'],77],v:[
+ ['가감',[['wd','온담탕','ec',['죽여','지실'],[],[],78,'담 + 열 + 마음: 불면, 잘 놀람'],
+  ['dt','도담탕','ec',['담남성','지실'],[],[],0,'담이 뭉쳐 막힘: 어지럼, 흉격 답답'],
+  ['bb','반하백출천마탕','ec',['백출','천마'],[],[],81,'풍담: 어지럼, 두통'],
+  ['bh','보화환','ec',['산사','신곡','나복자','연교','맥아'],['감초'],[],83,'식체가 담이 됨'],
+  ['qq','청기화담환','ec',['담남성','과루인','황금','지실','행인'],['감초'],[],79,'누런 열담, 기침'],
+  ['bg','패모과루산','ec',['패모','과루','천화분','길경'],['반하','감초'],[],80,'조담: 윤하게 해야 하므로 반하를 뺀다'],
+  ['xs','행소산','ec',['소엽','행인','길경','전호','지각','생강','대조'],[],[],67,'양조 외감 기침']]]]},
+{t:'평위산 블록 (습)',why:'창출로 말리고 진피·후박으로 기를 돌린다. 이진탕과 합치면 습과 담을 함께 다룬다.',root:['pw','평위산',['창출','후박','진피','감초'],69],v:[
+ ['가감',[['bj','불환금정기산','pw',['곽향','반하'],[],[],0,'습 + 구토·설사에 가벼운 외감'],
+  ['hx','곽향정기산','pw',['곽향','반하','복령','소엽','백지','길경','대복피','백출'],['창출'],[],70,'평위(설사) + 이진(구역) + 곽향·소엽(해표)']]]]},
+{t:'사군자탕 블록 (기)',why:'비기허의 기본. 습·담·기체·양허·하함 가운데 무엇이 생겼는지에 따라 끼운다.',root:['sj','사군자탕',['인삼','백출','복령','감초'],29],v:[
+ ['습·담·기체',[['yg','이공산','sj',['진피'],[],[],0,'+ 기체: 소화불량, 그득함'],
+  ['lj','육군자탕','yg',['반하'],[],[],0,'+ 담: 오심, 구토'],
+  ['xsl','향사육군자탕','lj',['목향','사인'],[],[],0,'+ 더 심한 기체·통증'],
+  ['sl','삼령백출산','sj',['산약','백편두','의이인','연자','사인','길경'],[],[],30,'+ 습 설사, 노인의 만성 설사']]],
+ ['양허·하함·혈허',[['lz','이중환','sj',['건강'],['복령'],[],24,'-복령 +건강. 속이 차고 설사'],
+  ['fz','부자이중환','lz',['부자'],[],[],0,'신양까지 차다'],
+  ['bz','보중익기탕','sj',['황기','당귀','진피','승마','시호'],['복령'],[],31,'중기하함: 올려야 하므로 내리는 복령을 뺀다'],
+  ['gp','귀비탕','sj',['황기','당귀','산조인','용안육','원지','목향'],[],[],38,'비불통혈 + 불면·건망']]]]},
+{t:'사물탕 블록 (혈)',why:'당귀·숙지황은 채우고(보), 천궁·작약은 돌린다(조절). 사군자와 합치면 팔진탕.',root:['sw','사물탕',['숙지황','당귀','백작','천궁'],34],v:[
+ ['보혈·안태',[['ja','교애탕','sw',['아교','애엽','감초'],[],[],62,'출혈: 붕루, 태루'],
+  ['jas','교애사물탕','ja',['황금','사인','향부자'],[],[],0,'교애탕 + 안태약'],
+  ['bzt','팔진탕','sw',['인삼','백출','복령','감초'],[],[],36,'사물 + 사군자 = 기혈쌍보'],
+  ['sq','십전대보탕','bzt',['황기','육계'],[],[],37,'팔진 + 황기·육계: 차다']]],
+ ['활혈·이수·청열',[['th','도홍사물탕','sw',['도인','홍화'],[],[],0,'어혈이 더해짐'],
+  ['dgj2','당귀작약산','sw',['복령','백출','택사'],['숙지황'],[],0,'혈허 + 수습: 임신 중 복통·부종'],
+  ['wq','온청음','sw',['황련','황금','황백','치자'],[],[],0,'사물탕 + 황련해독탕: 혈허에 열'],
+  ['xf2','혈부축어탕','th',['시호','지각','감초','길경','우슬','생지황','적작'],['숙지황','백작'],[],56,'도홍사물 + 사역산 + 길경·우슬 (작약은 적작, 지실 대신 지각)']]]]},
+{t:'사역산 블록 (간기)',why:'시호는 흩고 작약은 부드럽게 한다. 기울이 혈·비·열 어느 쪽으로 번졌는지 본다.',root:['sn','사역산',['시호','백작','지실','감초'],12],v:[
+ ['가감',[['xy','소요산','sn',['당귀','백출','복령','생강','박하'],['지실'],[],13,'간울 + 혈허 + 비허'],
+  ['jx','가미소요산','xy',['목단피','치자'],[],[],0,'+ 열: 화, 상열, 월경 앞당김'],
+  ['ss','시호소간산','sn',['지각','진피','천궁','향부자'],['지실'],[],0,'기울이 먼저, 어혈이 따라옴: 협통']]]]},
+{t:'황련해독탕 블록 (실열)',why:'황금=상초, 황련=중초, 황백=하초, 치자=삼초를 아래로.',root:['hl','황련해독탕',['황련','황금','황백','치자'],16],v:[
+ ['가감',[['xx','사심탕','hl',['대황'],['황백','치자'],[],17,'화로 인한 출혈 + 변비']]]]},
+{t:'육미지황환 블록 (신음)',why:'3보(숙지황·산수유·산약) + 3사(택사·복령·목단피). 양을 보하려면 부자·계지를 끼운다.',root:['lw','육미지황환',['숙지황','산수유','산약','택사','복령','목단피'],39],v:[
+ ['음',[['zb','지백지황환','lw',['지모','황백'],[],[],0,'음허화왕: 도한, 조열'],
+  ['qj','기국지황환','lw',['구기자','국화'],[],[],0,'간신음허의 눈: 침침, 눈물'],
+  ['dq','도기환','lw',['오미자'],[],[],0,'신불납기: 천식'],
+  ['mm','맥미지황환','dq',['맥문동'],[],[],0,'폐신음허: 마른기침'],
+  ['zg','좌귀환','lw',['구기자','녹각교','구판교','토사자','우슬'],['택사','복령','목단피'],[],40,'3사를 빼고 보약만']]],
+ ['양',[['jg','금궤신기환','lw',['부자','계지'],[],[],42,'육미 + 부자·계지(육계). 고전은 건지황(생지황)'],
+  ['yg2','우귀환','lw',['부자','육계','구기자','두충','당귀','녹각교','토사자'],['택사','복령','목단피'],[],43,'신양 부족, 보만 한다']]]]},
+{t:'승기탕 블록 (사하)',why:'대황이 중심. 후박·지실은 막힌 기를, 망초는 굳은 변을 맡는다.',root:['xc','소승기탕',['대황','후박','지실'],7],v:[
+ ['가감',[['dc','대승기탕','xc',['망초'],[],[],6,'비·만·조·실'],
+  ['tw','조위승기탕','xc',['망초','감초'],['후박','지실'],[],8,'조·실, 위를 보호'],
+  ['th2','도핵승기탕','tw',['도인','계지'],[],[],55,'조위승기 + 도인·계지: 축혈'],
+  ['mz','마자인환','xc',['마자인','행인','백작'],[],[],10,'소승기 + 윤하약']]]]},
+{t:'소시호탕 블록 (화해)',why:'시호·황금은 열, 반하·생강은 구역, 인삼·감초·대조는 정기.',root:['xch','소시호탕',['시호','황금','반하','생강','인삼','감초','대조'],11],v:[
+ ['가감',[['dch','대시호탕','xch',['대황','지실','백작'],['인삼','감초'],[],0,'소양 + 양명: 변비, 명치 급결'],
+  ['bx','반하사심탕','xch',['황련','건강'],['시호','생강'],[],14,'시호→황련, 생강→건강: 심하비'],
+  ['hlt','황련탕','bx',['계지'],['황금'],[],0,'위는 차고 가슴은 열: 복통, 구역']]]]},
+{t:'패독산 블록 (감모)',why:'강활·독활로 풍습을 몰고, 앞에 붙는 이름이 더한 약을 알려 준다.',root:['bd','인삼패독산',['강활','독활','시호','전호','천궁','지각','길경','복령','인삼','감초','박하','생강'],5],v:[
+ ['가감',[['hb','형방패독산','bd',['형개','방풍'],['인삼'],[],0,'풍한이 뚜렷, 피부 가려움'],
+  ['yq','연교패독산','hb',['금은화','연교'],[],[],0,'열감·종기·인후통']]]]}
+];
+// 꿰기: 병리에서 처방으로. [뿌리, 단계, 신호, [블록 id 또는 83번]]
+const CH=[
+['비기허에서 시작',[['기허','무력, 식욕부진, 말소리 작고 숨 짧음',['sj']],['습','몸이 무겁고 나른함, 설태 백니',['sl','pw','lg']],['담','오심, 구토, 어지럼, 두통, 가래',['ec','lj','bb']],['기체','그득함, 트림',['yg','xsl']],['양허','추위를 타고 묽은 설사',['lz','fz']],['기함','탈항, 자궁하수, 처짐',['bz']],['비불통혈','멍, 붕루, 불면이 함께',['gp']]]],
+['혈허·음허에서 시작',[['혈허','어지럼, 창백, 월경량 적음',['sw',35]],['기혈양허','위의 둘이 함께',['bzt','sq']],['어혈','고정된 찌르는 통증',['th','xf2','gzfl']],['음허','입 마름, 도한, 요슬 산연',['lw']],['허열','상열, 오후 조열',['zb',22,23]],['양허','요슬 냉, 소변 이상',['jg','yg2']]]],
+['겉에서 들어옴',[['풍한 (땀 남)','오풍, 맥 부완',['gz']],['풍한 (땀 없음)','오한, 몸살, 맥 부긴',['mh','ggt']],['풍열','발열, 인후통, 기침',[3,2]],['소양','한열왕래, 구고',['xch']],['양명 기분','대열, 대갈',[15]],['양명 부실','변비, 복만',['dc','xc','tw']],['화독','고열, 번조',['hl']]]],
+['간기에서 시작',[['간기울결','협통, 한숨',['sn','ss']],['간울혈허비허','피로, 월경 전 증상',['xy']],['울화','화, 상열',['jx',20]],['간양·풍','어지럼, 두통, 떨림',[66,65]]]]
+];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const lines=s=>s.trim().split('\n').map(l=>l.split('|'));
+const sp=s=>s?s.split(','):[];
+const F=Object.fromEntries(lines(F83).map(a=>[a[0],{n:+a[0],k:a[1],p:a[2],c:a[3],r:[sp(a[4]),sp(a[5]),sp(a[6]),sp(a[7])],d:a[8]}]));
+Object.values(F).forEach(f=>f.h=f.r.flat());
+const H=Object.fromEntries(lines(HB).map(a=>[a[0],{k:a[0],p:a[1],c:a[2],q:a[3],d:a[4]}]));
+const B={};
+BL.forEach((g,gi)=>{const[id,name,h,n]=g.root;B[id]={id,k:name,h,n,add:[],del:[],up:[],g:gi,par:null,d:g.why};
+ g.v.forEach(([,l])=>l.forEach(([id,k,par,add,del,up,n,d])=>{const P=B[par];B[id]={id,k,par,add,del,up,n,d,g:gi,h:[...P.h.filter(x=>!del.includes(x)),...add.filter(x=>!P.h.includes(x))]}}))});
+// 본초 → 처방
+const USE={};const put=(h,x)=>(USE[h]=USE[h]||[]).push(x);
+Object.values(F).forEach(f=>[...new Set(f.h)].forEach(h=>put(h,['f',f.n])));
+Object.values(B).filter(b=>!b.n).forEach(b=>b.h.forEach(h=>put(h,['b',b.id])));
+const cnt=h=>(USE[h]||[]).filter(x=>x[0]==='f').length;
+const tile=(h,cls='')=>`<button class="t ${cls}" data-h="${h}">${h}${cls==='up'?' ↑':''}</button>`;
+const fb=(id,extra='')=>typeof id==='number'?`<button class="f" data-f="${id}">${F[id].k}</button>`:`<button class="f" data-b="${id}">${B[id].k}${extra}</button>`;
+
+// 12경맥: 약자|이름|오행|혈수|오수(정형수경합)|원|낙|극|배수|모|하합|병후|낙맥 허·실|유주
+const MR=`
+LU|수태음폐|금|11|소상,어제,태연,경거,척택|태연|열결|공최|폐수|중부||해수|허: 기단·유뇨·빈뇨 / 실: 손바닥 열감|가슴 → 엄지
+LI|수양명대장|금|20|상양,이간,삼간,양계,곡지|합곡|편력|온류|대장수|천추|상거허|치통|허: 치아 냉감·흉격 답답 / 실: 치통·이롱|검지 → 코 옆
+ST|족양명위|토|45|여태,내정,함곡,해계,족삼리|충양|풍륭|양구|위수|중완|족삼리|위기(胃氣) 병|허: 정강이 근육 위축·인후종통·갑자기 목쉼 / 실: 전광|코 옆 → 둘째 발가락
+SP|족태음비|토|21|은백,대도,태백,상구,음릉천|태백|공손|지기|비수|장문||황달|허: 고창 / 실: 곽란·복통|엄지발가락 → 가슴
+HT|수소음심|화|9|소충,소부,신문,영도,소해|신문|통리|음극|심수|거궐||불면·도한|허: 실어증 / 실: 흉민|가슴 → 새끼손가락
+SI|수태양소장|화|19|소택,전곡,후계,양곡,소해|완골|지정|양로|소장수|관원|하거허|눈이 누렇다(목황)|허: 사마귀 / 실: 팔꿈치 이완|새끼손가락 → 귀
+BL|족태양방광|수|67|지음,족통곡,속골,곤륜,위중|경골|비양|금문|방광수|중극|위중|학질·영풍유루|허: 콧물·코피 / 실: 코막힘·두통·배통|눈 안쪽 → 새끼발가락
+KI|족소음신|수|27|용천,연곡,태계,부류,음곡|태계|대종|수천|신수|경문||기천·발바닥 열|낙혈 대종: 태계 아래 아킬레스건 부착부|발바닥 → 가슴
+PC|수궐음심포|화|9|중충,노궁,대릉,간사,곡택|대릉|내관|극문|궐음수|단중||심번·액하종|허: 심번 / 실: 심통|가슴 → 가운데손가락
+TE|수소양삼초|화|23|관충,액문,중저,지구,천정|양지|외관|회종|삼초수|석문|위양|이명|외관: 팔꿈치 경련·이완|약지 → 눈썹 끝
+GB|족소양담|목|44|족규음,협계,족임읍,양보,양릉천|구허|광명|외구|담수|일월|양릉천|구고(입이 씀)|허: 발 냉·마비감·서기 힘듦 / 실: 궐냉|눈 바깥 → 넷째 발가락
+LR|족궐음간|목|14|대돈,행간,태충,중봉,곡천|태충|여구|중도|간수|기문||산기|생식기 가려움 · 산기|엄지발가락 → 옆구리
+`;
+const M=lines(MR).map(a=>({id:a[0],k:a[1],e:a[2],n:a[3],o:sp(a[4]),won:a[5],nak:a[6],geuk:a[7],su:a[8],mo:a[9],hap:a[10],sym:a[11],luo:a[12],run:a[13],yin:/음/.test(a[1].slice(1,4))}));
+const MB=Object.fromEntries(M.map(m=>[m.id,m]));
+const EL=['목','화','토','금','수'],OS=['정','형','수','경','합'];
+const elOf=(m,i)=>EL[((m.yin?0:3)+i)%5];
+// 팔맥교회혈 조: [치료 부위, [혈,맥,혈성격,위치,깊이,강의 요점]×2]
+const PAIR=[
+['심·흉·위','마음·가슴·위장',['내관','음유맥','심포경 낙혈','손목 주름 위 2촌, 두 힘줄 사이','0.5–0.8촌 직자','마음을 안정시킨다. 불안·공황. 「정신의 왕」'],['공손','충맥','비경 낙혈','제1중족골 기저부 앞아래','0.5–0.8촌 직자','내관과 짝: 심·흉·위']],
+['눈 안쪽·목·어깨·등·허리','몸 뒤쪽',['후계','독맥','소장경 수혈(輸)','제5중수지관절 뒤 척측','0.5–0.7촌','뒷목·등·급성 요통'],['신맥','양교맥','방광경','바깥 복사뼈 바로 아래','','목내자·경항·견배']],
+['눈 바깥·귀 뒤·뺨','몸 옆쪽',['외관','양유맥','삼초경 낙혈','손등 쪽 손목 위 2촌','','외감, 옆머리와 귀'],['족임읍','대맥','담경 수혈(輸)','4·5중족골 결합부 앞','','옆구리·옆머리']],
+['폐·인후·흉격','목과 호흡',['열결','임맥','폐경 낙혈','손목 주름 위 1.5촌','','머리·목의 총혈(사총혈)'],['조해','음교맥','신경(腎經)','안쪽 복사뼈 아래 1촌','0.5–0.8촌 직자','신음허, 중풍 예방. 인후']]];
+// 기경팔맥: 병후, 극혈, 교회혈·비고
+const V8={
+'독맥':['척추 강직, 각궁반장','','양의 바다. 14경에 들어가는 자기 혈이 있다(28혈).'],
+'임맥':['대하, 월경 문제, 불임','','음의 바다. 자기 혈이 있다(24혈). 교회혈: 승읍·은교·장강 등'],
+'충맥':['기가 치밀어 오름(기역), 배의 당김과 통증','','혈의 바다. 교회혈: 회음 ~ 유문'],
+'대맥':['배 창만, 월경 부조, 요통, 다리에 힘 없음','','허리를 띠처럼 묶는다. 교회혈: 대맥·오추·유도(담경)'],
+'음유맥':['심통, 위통, 흉통 (리, 속)','축빈 (태계 위 5촌)','속(裏)을 잇는다. 교회혈: 축빈·충문·부사·대횡·복애·기문·천돌·염천'],
+'양유맥':['오한발열 (표, 겉)','양교혈(陽交, 외과 위 7촌)','겉(表)을 잇는다. 교회혈: 금문·양교·노수·견정·풍지·풍부·아문 등'],
+'음교맥':['잠이 많음, 간질(밤), 아랫배 통증','교신 (태계 위 2촌)','교회혈: 조해·교신·정명'],
+'양교맥':['불면, 눈 안쪽 통증, 발 바깥뒤집힘, 간질(낮)','부양 (곤륜 위 3촌)','교회혈: 신맥·복삼·부양·거료·견우·거골·지창·승읍·정명·풍지']};
+// 변증 → 혈 → 방 (정리본의 암기 조합)
+const PT=[
+['풍한','풍문,풍부,풍지,열결,합곡','3풍결합',['gz','mh']],
+['풍열','대추,합곡,곡지,어제,소상,외관','대합곡 어소외',[3,2]],
+['비기허','중완,태백,족삼리,삼음교,비수,위수','중태족삼비위',['sj']],
+['습','음릉천,삼초수,수분,수도','음삼수수',['wl','pw']],
+['중기하함','중완,태백,족삼리,삼음교,비수,위수,백회,기해','비기허 6 + 올리는 혈',['bz']],
+['폐기허','폐수,태연,태백,단중,기해,족삼리,열결','폐태태단기족열',[32,33]],
+['심혈허','심수,신문,내관,거궐,구미,격수,비수','심신내꺼구',['gp']],
+['심음허','심수,신문,내관,거궐,구미,조해,삼음교','',[48]],
+['간기울결','태충,양릉천,지구,장문,기문,내관','태양이 지구와 장기내기',['sn']],
+['간혈허','간수,비수,신수,곡천,혈해,격수,관원','',['sw']],
+['신음허','신수,태계,관원,조해,지실','신태관 + 조태지',['lw']],
+['신양허','신수,태계,관원,명문,부류,지실,기해','신태관 + 명부지',['jg']],
+['불면','안면,신문,삼음교','안신삼',[48,'gp']]];
+// 특수혈 묶음
+const SPC=[
+['팔회혈',[['장','장문'],['부','중완'],['기','단중'],['혈','격수'],['근','양릉천'],['맥','태연'],['골','대저'],['수(髓)','현종']]],
+['육부하합혈',[['위','족삼리'],['대장','상거허'],['소장','하거허'],['담','양릉천'],['방광','위중'],['삼초','위양']]],
+['사총혈(+2)',[['머리·목','열결'],['얼굴·입','합곡'],['허리·등','위중'],['배','족삼리'],['가슴(오총)','내관'],['옆구리(육총)','지구']]]];
+// ── 화면
+const pt=(n,cls='')=>`<button class="t ${cls}" data-p="${n}">${n}</button>`;
+const mb=id=>`<button class="f" data-m="${id}">${MB[id].k}</button>`;
+function pointInfo(n){const r=[];M.forEach(m=>{const i=m.o.indexOf(n),x=n==='소해'?` (${m.k})`:'';
+ if(i>=0)r.push([m,`${OS[i]}혈 (${elOf(m,i)})`]);
+ [['won','원혈'],['nak','낙혈'],['geuk','극혈'],['su','배수혈'],['mo','모혈'],['hap','하합혈']].forEach(([k,l])=>m[k]===n&&r.push([m,m.id+' '+l]))});return r}
+const pairIdx=n=>PAIR.findIndex(p=>p[2][0]===n||p[3][0]===n);
+function acu(){const flow=[['LU','LI','ST','SP'],['HT','SI','BL','KI'],['PC','TE','GB','LR']];
+$('#v-acu').innerHTML=`
+<p class="why">한 줄로 꿰기: <b>12경맥은 강</b>(기혈이 늘 흐름) → <b>낙맥은 다리</b>(표리를 이음) → <b>기경팔맥은 저수지</b>(넘치면 담고 모자라면 내줌, 신정과 연결) → <b>팔맥교회혈 8개가 수문</b>입니다.</p>
+<nav class="jump">${[['a1','12경 순환'],['a2','팔맥교회혈'],['a3','오수혈·보사'],['a4','변증→혈→방'],['a5','특수혈'],['a6','안전']].map(([i,t])=>`<button data-j2="${i}">${t}</button>`).join('')}</nav>
+<section class="fam" id="a1"><h2>12경맥 순환</h2><p class="m">왼쪽에서 오른쪽, 위에서 아래로 흐르고 간에서 다시 폐로 돌아갑니다. 숫자는 혈 수입니다.</p>
+<div class="flow">${flow.map((r,i)=>`<b>${i+1}바퀴</b>`+r.map((id,j)=>`<button data-m="${id}" class="${['yin','yang','yang','yin'][j]}">${MB[id].k}<small>${MB[id].n}혈</small></button>`).join('')).join('')}</div>
+<p>12경 309혈 + 독맥 28 + 임맥 24 = <b>14경 361혈</b>, 여기에 경외기혈 40개 안팎.</p></section>
+<section class="fam" id="a2"><h2>팔맥교회혈: 네 짝</h2><p class="m">위(손)와 아래(발)를 한 짝으로 씁니다. 강의 요점: 상하·좌우의 음양 균형, 남좌여우(남자는 왼쪽, 여자는 오른쪽).</p>
+<div class="pairs">${PAIR.map(p=>`<div class="pair"><h3>${p[0]} <small>${p[1]}</small></h3>${[p[2],p[3]].map((x,i)=>`<div><em>${i?'짝':'먼저'}</em>${pt(x[0],'base')} → <button class="f" data-v="${x[1]}">${x[1]}</button><small>${x[2]}</small></div>`).join('')}</div>`).join('')}</div>
+<p class="why">8개의 성격: 낙혈 4개(내관·공손·외관·열결) + 수혈 2개(후계·족임읍) + 교맥으로 통하는 2개(신맥·조해). 겉과 속: 양유맥은 표, 음유맥은 리.</p></section>
+<section class="fam" id="a3"><h2>오수혈 표와 모자보사</h2><div class="bar"><select id="bm" aria-label="경락">${M.map(m=>`<option value="${m.id}">${m.k} (${m.e})</option>`).join('')}</select><div id="br"></div></div>
+<p class="m">음경은 목→화→토→금→수, 양경은 금→수→목→화→토. 허하면 어미 혈을 보하고, 실하면 자식 혈을 사합니다.</p>
+<div class="scroll"><table class="os"><thead><tr><th>경</th>${OS.map(x=>`<th>${x}</th>`).join('')}<th>원</th></tr></thead><tbody>${M.map(m=>`<tr><th><button class="f" data-m="${m.id}">${m.k.slice(3)}</button></th>${m.o.map((p,i)=>`<td>${pt(p,'e'+EL.indexOf(elOf(m,i)))}</td>`).join('')}<td>${pt(m.won)}</td></tr>`).join('')}</tbody></table></div>
+<p class="m">색: <i class="t e0">목</i> <i class="t e1">화</i> <i class="t e2">토</i> <i class="t e3">금</i> <i class="t e4">수</i></p></section>
+<section class="fam" id="a4"><h2>변증 → 혈 → 방</h2><p class="m">같은 진단에서 침과 약이 어떻게 나란히 가는지 봅니다. 방은 누르면 설명이 열립니다.</p><div class="scroll"><table class="ch"><thead><tr><th>변증</th><th>혈 조합</th><th>방</th></tr></thead><tbody>${PT.map(([a,ps,memo,fs])=>`<tr><th>${a}<small>${memo}</small></th><td><div class="tiles">${ps.split(',').map(x=>pt(x)).join('')}</div></td><td>${fs.map(i=>fb(i)).join(' ')}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="fam" id="a5"><h2>특수혈 묶음</h2>${SPC.map(([t,l])=>`<h3>${t}</h3><div class="hg">${l.map(([a,p])=>`<button data-p="${p}"><span>${a}</span><b>${p}</b></button>`).join('')}</div>`).join('')}</section>
+<section class="fam" id="a6"><h2>안전: 금침·위험혈·깊이</h2><ul class="fix"><li><b>금침</b>: 유중·신궐·급맥. 임신부는 합곡·삼음교·복부·요천부.</li><li><b>깊이 조심</b>: 보랑(심장)·유문(간)·운문(폐)·극천(액와동맥)·기문(간)·인영(경동맥)·풍부와 아문(연수)·중부(바깥쪽 사자).</li><li><b>가장 깊게</b>: 환도 1.5–2.5촌. <b>얕게</b>: 소료·상구·사백·족통곡 0.2–0.3촌.</li><li><b>늑간은 사자</b>, 눈 주위는 횡자·사자, 여구는 횡자.</li></ul></section>`;
+$$('[data-j2]').forEach(b=>b.onclick=()=>$('#'+b.dataset.j2).scrollIntoView({behavior:'smooth'}));
+const calc=()=>{const m=MB[$('#bm').value],g=EL.indexOf(m.e),at=e=>m.o.findIndex((_,i)=>elOf(m,i)===EL[e%5]),mo=at(g+4),ja=at(g+1);
+ $('#br').innerHTML=`허 → 보 ${pt(m.o[mo],'add')} <span class="m">${OS[mo]}·${elOf(m,mo)}</span>&nbsp; 실 → 사 ${pt(m.o[ja],'up')} <span class="m">${OS[ja]}·${elOf(m,ja)}</span>`};
+$('#bm').onchange=calc;calc()}
+function showAcu(kind,key){
+ if(kind==='m'){const m=MB[key],row=(l,v)=>v?`<tr><th>${l}</th><td>${v}</td></tr>`:'';
+  return`<p class="m">${m.id} · ${m.e} · ${m.n}혈</p><h2>${m.k}경</h2><p class="lead">${m.run} · 병후: ${m.sym}</p><table class="hr"><tbody>${row('오수혈',m.o.map((p,i)=>pt(p,'e'+EL.indexOf(elOf(m,i)))).join(' '))}${row('원혈',pt(m.won))}${row('낙혈',pt(m.nak))}${row('낙맥 허·실',m.luo)}${row('극혈',pt(m.geuk))}${row('배수혈',pt(m.su))}${row('모혈',pt(m.mo))}${row('하합혈',m.hap&&pt(m.hap))}</tbody></table><p>다음 경: ${mb(M[(M.indexOf(m)+1)%12].id)}</p>`}
+ if(kind==='v'){const v=V8[key],p=PAIR.flatMap(p=>[p[2],p[3]]).find(x=>x[1]===key);
+  return`<p class="m">기경팔맥</p><h2>${key}</h2><p class="lead">병후: ${v[0]}</p><p>여는 혈 ${pt(p[0],'add')}</p>${v[1]?`<p><b>극혈</b> ${v[1]}</p>`:''}<p>${v[2]}</p>`}
+ const i=pairIdx(key),x=i>=0?[PAIR[i][2],PAIR[i][3]].find(y=>y[0]===key):null,info=pointInfo(key),
+  pts=PT.filter(r=>r[1].split(',').includes(key)),sc=SPC.flatMap(([t,l])=>l.filter(y=>y[1]===key).map(y=>`${t}: ${y[0]}`));
+ return`<p class="m">경혈</p><h2>${key}</h2>${x?`<p class="lead">${x[5]}</p><p><b>위치</b> ${x[3]}${x[4]?` · <b>자침</b> ${x[4]}`:''}</p><p><b>여는 맥</b> <button class="f" data-v="${x[1]}">${x[1]}</button> · 짝 ${pt([PAIR[i][2],PAIR[i][3]].find(y=>y[0]!==key)[0])} · 치료 부위 ${PAIR[i][0]}</p>`:''}
+ ${info.length?`<h3>이 혈의 역할</h3><ul>${info.map(([m,l])=>`<li>${mb(m.id)} ${l.replace(m.id+' ','')}</li>`).join('')}</ul>`:''}
+ ${sc.length?`<p>${sc.join('<br>')}</p>`:''}
+ ${pts.length?`<h3>쓰는 변증</h3><table class="hr"><tbody>${pts.map(r=>`<tr><th>${r[0]}</th><td>${r[3].map(j=>fb(j)).join(' ')}</td></tr>`).join('')}</tbody></table>`:''}
+ ${!x&&!info.length&&!sc.length&&!pts.length?'<p class="m">이 혈의 상세 설명은 아직 넣지 않았습니다.</p>':''}`}
+
+// 강명기 설명집 방제 정리본의 주증·변증 → 방제 (이름|언제|가감·감별|금기)
+const KMS=`
+마황탕|풍한 표실: 오한·발열, 땀 없음, 맥 부긴|기침·천식(삼풍결합)|
+계지탕|풍한 표허: 오한·발열, 땀이 난다, 맥 부완|먹고 고열·다한·갈증·심번이 오면 백호가인삼탕(습이 많으면 백호가창출탕)|열증
+지수산|감기 뒤에 남은 기침, 목 간지러움|진피로 폐기를 내려 기침을 멎게|음허·폐열 기침
+은교산|풍열: 열, 인후통, 갈증|이하선염에도 먼저|
+시갈해기탕|풍열에 머리·뒷목이 뻣뻣하고 인후통, 눈 안쪽(안와) 통증|행인·현삼 가. 표리동시|
+상국음|상초 풍열: 갈증, 인후통|우방자와 짝|
+행소산|가을 마른기침: 오한발열, 땀 없음, 현맥|패모과루산과 감별|
+패모과루산|조담(폐조): 마른 징후 + 유력한 맥(실증)|이진탕에서 반하를 빼고 천패모·과루|
+인삼패독산|정기가 허한 사람의 풍한습 감모, 부맥|부정거사|열증
+곽향정기산|구토·설사 + 오한발열(곽란)|습이 심하면 백출→창출. 소변불리: 목통·택사. 인후통: 판람근|
+백호탕|대열·대한·대갈·맥 홍대 (기분, 양명 경증)||열증에만 쓴다
+백호가인삼탕|계지탕 뒤 땀 많음, 갈증, 심번||
+대승기탕|변비 + 창만 + 덩어리(양명 부증)||임부
+소승기탕|창만만 있다||
+조위승기탕|변비 + 심번·잇몸, 창만 없음||
+도핵승기탕|축혈(아랫배 어혈)||임부, 표증
+마자인환|장이 마른 변비||임부
+소시호탕|한열왕래, 반표반리(소양)|화해|
+사역산|심번 + 손발이 차다(기울에서 화로)||
+소요산|간비불화: 변비·설사 교대, 유방창통, 입이 씀|간기울결 + 비기허|
+반하사심탕|명치 그득·구토·장에서 소리·설사|평위산 뒤 더부룩하고 토사가 나면|
+월국환|6울(기·혈·습·담·화·식)|군약 천궁·창출. 습이면 후박·복령|
+반하후박탕|매핵기(담기울결)||
+평위산|습(한습): 복부 창만, 몸·머리 무거움, 식욕부진, 설태 니|오래 쓰면 음혈 손상|임부 신용
+보화환|식체: 배 그득, 신물 트림|복창만: 지실·후박|
+이중환|비위 허한: 배 아프고 설사, 손발 차고 따뜻하면 편함|구토: 생강. 심계: 복령. 「한」이 두드러지면 이중환|표증
+소건중탕|기허의 소모성 복통|「허」가 두드러지면 소건중탕|
+사역탕|손발 냉, 맥 미약, 소화 안 된 설사(소음 한화)|진한가열·망양|열증
+진무탕|비신양허의 부종|설: 흰 바탕에 검은 태|
+온경탕|한증 어혈, 월경통, 불임||임부 사용 가능(허한·어혈)
+사신환|새벽 설사(오경설사)|복통: 이중환과 합방|
+금쇄고정환|신이 굳게 지키지 못함: 유정·활정||
+사군자탕|비기허||
+삼령백출산|비허 설사|의이인·산약·육두구(설사), 지부자(습 피부)|
+보중익기탕|중기하함, 기허 발열(피곤할 때 열)||
+옥병풍산|자한, 감기에 잘 걸림|비염: 신이화·창이자·백지|
+생맥산|기허 + 음허: 땀 많음, 갈증, 마른기침|탈한이 심하면 황기·당귀|표증
+당귀보혈탕|기허 + 혈허|당귀 1 : 황기 5|
+당귀육황탕|음허 도한||
+사물탕|간혈허: 혀 가장자리 옅음, 손톱·눈, 저림|몸 쪽 증상|
+귀비탕|심비양허: 불면·건망, 붕루(기허)|정신 쪽 증상. 두통·현훈: 천마|
+십전대보탕|기혈 양허, 오래된 창양||
+육미지황환|신음허: 유정, 손발바닥 열|지백(음허화왕)·맥미(기침)·기국(눈)|
+좌귀환|신음허(열), 신정 부족||
+우귀환|신양허(한), 신정 부족||
+금궤신기환|신양허: 허리 무릎 시림, 부종, 양위|가래가 없을 때|
+백합고금탕|폐신 음허(허리 무릎 시림 동반)||표증
+맥문동탕|폐음허: 마른기침, 뱉기 어려움|맥 허세삭|
+산조인탕|간 음혈허의 불면, 도한. 현맥|산조인이 군약|
+천왕보심단|간울 + 혈허의 불면||
+황련아교탕|심신불교(심음허 + 신음허) 불면||
+교태환|심계, 꿈이 많음(정리본: 심음허)||
+감맥대조탕|장조증, 공황|용골·모려 가. 부소맥이 군약|
+귤피죽여탕|위음허 딸꾹질||
+오령산|소변불리, 마시면 토함, 두통·발열(태양 축수)|택사·복령·저령 + 계지|비신기허
+오피산|전신 부종|복창만: 나복자·후박|
+저령탕|심번·불면·해수 + 소변불리·갈증|열이 있는 수습|
+팔정산|소변이 탁하고 아픔|탁하면 비해·석창포|임부 신용
+이진탕|습담: 가래 많고 뱉기 쉬움|조증: 패모과루산. 담핵: 현삼·모려|
+청기화담환|폐열 담: 누런 가래, 천식, 고열||
+반하백출천마탕|풍담: 두통, 현훈, 심계|비허생담|
+소자강기탕|들숨이 짧고 가래가 많음|신불납기 + 담|
+혈부축어탕|심혈어조: 흉통, 찌르는 통증||임부
+계지복령환|자궁 근종(징가), 실증 월경통||임부 신용
+교애탕|한증의 여성 출혈|아교 6g, 애엽 9g|
+고경환|열증 붕루|군약 구판·백작|
+생화탕|산후 오로가 남음||임부
+단삼음|중초 기체·어혈의 흉통·위통||임부
+청호별갑탕|영분 음허열: 밤에 열, 새벽에 내리고 땀 없음|혀 붉고 맥 세삭|
+백두옹탕|대장 습열: 이급후중, 피고름 변|괴화산(출혈이 주증)과 감별|
+괴화산|치질·직장 출혈||
+황련해독탕|고열, 헛소리, 초기 창양||
+사심탕|삼초 실화: 변비, 출혈||
+도적산|심화가 소장으로: 입안 헐음, 소변 붉고 아픔|목통이 군약|
+청위산|위화: 입냄새, 잇몸 통증|황련이 군약|
+용담사간탕|간화·간담 습열: 입이 쓰고 황태, 현삭맥|오래 먹지 않는다|
+천마구등음|간양상항: 두통·현훈, 중풍(고혈압)||
+진간식풍탕|간풍으로 의식을 잃는 중풍||
+소풍산|풍습열 피부: 진물, 가려움||기혈허
+소활락단|중풍 후유증, 한증 비증|주초|임부
+견비탕|기혈 부족의 어깨·팔 비증||
+`;
+const KM=Object.fromEntries(lines(KMS).map(a=>[a[0],{w:a[1],g:a[2],x:a[3]}]));
+const byName=n=>Object.values(B).find(b=>b.k===n)||Object.values(F).find(f=>f.k===n);
+const kmBox=n=>{const k=KM[n];return k?`<h3>언제 쓰나</h3><p class="lead">${k.w}</p>${k.g?`<p><b>가감·감별</b> ${k.g}</p>`:''}${k.x?`<p><b>금기·주의</b> ${k.x}</p>`:''}<p class="m">강명기 설명집 방제 정리본 기준</p>`:''};
+// ── 가지 그림: {t:글, k:방제 이름, herb:바꾼 약, c:[자식]}
+const chg=b=>[b.add.length?'++ '+b.add.join(', '):'',b.up.length?b.up.join(', ')+' ↑':'',b.del.length?'− '+b.del.join(', '):''].filter(Boolean);
+function famTree(i){const g=BL[i],r=B[g.root[0]];
+ const make=id=>{const b=B[id],kids_=Object.values(B).filter(x=>x.g===i&&x.par===id);return{t:b.k,k:b.k,herb:chg(b),c:kids_.map(x=>make(x.id))}};
+ return{t:r.k,k:r.k,c:[...g.v].sort((x,y)=>y[0].startsWith('해표')-x[0].startsWith('해표')).map(([cap,l])=>({t:cap.replace(/ \(.*\)/,''),cat:1,c:l.filter(x=>x[2]===r.id).map(x=>make(x[0]))})).filter(x=>x.c.length)}}
+const GR=[['해표',[['풍한','마황탕,계지탕,지수산,인삼패독산'],['풍열','은교산,상국음,시갈해기탕'],['조·습','행소산,패모과루산,곽향정기산']]],
+['청열',[['기분·화독','백호탕,백호가인삼탕,황련해독탕,사심탕'],['장부열','도적산,청위산,용담사간탕,백두옹탕'],['허열','청호별갑탕,당귀육황탕']]],
+['사하',[['승기','대승기탕,소승기탕,조위승기탕,도핵승기탕'],['윤하','마자인환']]],
+['화해·이기',[['화해','소시호탕,사역산,소요산,반하사심탕'],['기·식·습','월국환,반하후박탕,보화환,평위산,귤피죽여탕']]],
+['온리·고삽',[['중초','이중환,소건중탕'],['회양·수','사역탕,진무탕'],['고삽','사신환,금쇄고정환']]],
+['보익',[['기','사군자탕,삼령백출산,보중익기탕,옥병풍산,생맥산'],['혈','사물탕,당귀보혈탕,귀비탕,십전대보탕'],['음','육미지황환,좌귀환,백합고금탕,맥문동탕'],['양','금궤신기환,우귀환']]],
+['안신',[['불면·정신','산조인탕,천왕보심단,황련아교탕,교태환,감맥대조탕,귀비탕']]],
+['이수·거담',[['이수','오령산,오피산,저령탕,팔정산'],['담','이진탕,청기화담환,패모과루산,반하백출천마탕,소자강기탕']]],
+['혈분',[['어혈','혈부축어탕,계지복령환,단삼음,생화탕'],['출혈','교애탕,고경환,괴화산'],['한증','온경탕']]],
+['풍·비증',[['풍','천마구등음,진간식풍탕,소풍산'],['비증','소활락단,견비탕']]]];
+const grTree=i=>({t:GR[i][0],c:GR[i][1].map(([cap,l])=>({t:cap,cat:1,c:l.split(',').map(n=>({t:n,k:n,when:KM[n]?.w,c:[]}))}))});
+const wrap=(s,n)=>{const o=[''];s.split(' ').forEach(w=>{const l=o[o.length-1];if(l&&(l+' '+w).length>n)o.push(w);else o[o.length-1]=l?l+' '+w:w});return o};
+const tw=s=>[...s].reduce((a,c)=>a+(/[가-힣]/.test(c)?15:c===' '?4:8.5),0);
+function drawTree(root){
+ // 칸 크기 → 잎 순서대로 세로 배치 → 오른쪽 끝 열에 바꾼 약(또는 언제)
+ const colW=[],nodes=[],ends=[];let y=14;
+ const place=(n,d)=>{const isEnd=!n.c.length;n.d=d;n.sub=!isEnd&&n.herb?.length?wrap(n.herb.join(' · '),16):[];
+  n.w=Math.max(tw(n.t),...n.sub.map(x=>tw(x)*.82))+26;n.h=40+n.sub.length*17;colW[d]=Math.max(colW[d]||0,n.w);
+  if(isEnd){const txt=n.when?wrap(n.when,19):(n.herb||[]).flatMap(x=>wrap(x,19));const h=Math.max(n.h,txt.length*19+18);if(txt.length)ends.push(n.leaf={lines:txt,w:Math.max(...txt.map(tw))+24,h,owner:n});n.y=y+h/2;y+=h+12}
+  else{const top=y;n.c.forEach(c=>place(c,d+1));n.y=Math.max((n.c[0].y+n.c[n.c.length-1].y)/2,top+n.h/2);y=Math.max(y,n.y+n.h/2+12)}
+  nodes.push(n)};
+ place(root,0);
+ const xs=[];let x=10;colW.forEach((w,d)=>{xs[d]=x;x+=w+34});const endX=x,endW=Math.max(0,...ends.map(e=>e.w)),W=(endW?endX+endW:x-34)+10;
+ const green=n=>n.k&&KM[n.k];
+ const link=(x1,y1,x2,y2,g,big)=>`<path class="ln${g?' g':''}${big?' big':''}" d="M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}"/>`;
+ let L='',N='';
+ nodes.forEach(n=>{const X=xs[n.d];n.c.forEach(c=>L+=link(X+n.w,n.y,xs[c.d],c.y,green(c),n.d===0));
+  const shape=n.d===0?`<ellipse cx="${X+n.w/2}" cy="${n.y}" rx="${n.w/2+4}" ry="30"/>`:`<rect x="${X}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="12"/>`;
+  const label=`<text x="${X+n.w/2}" y="${n.y+5-n.sub.length*8.5}" class="${n.cat?'':'b'}">${n.t}</text>${n.sub.map((s,i)=>`<text class="s" x="${X+n.w/2}" y="${n.y+14+i*17-(n.sub.length-1)*8.5}">${s}</text>`).join('')}`;
+  N+=`<g class="${n.d===0?'root':green(n)?'g':'p'}${n.k?' nd':''}" ${n.k?`data-k="${n.k}" tabindex="0" role="button" aria-label="${n.t}"`:''}>${shape}${label}</g>`;
+  if(n.leaf){const e=n.leaf;L+=link(X+n.w,n.y,endX,n.y,green(n));N+=`<g class="${green(n)?'g':'p'} leaf" data-k="${n.k}"><rect x="${endX}" y="${n.y-e.h/2}" width="${e.w}" height="${e.h}" rx="12"/>${e.lines.map((s,i)=>`<text x="${endX+12}" y="${n.y+5+(i-(e.lines.length-1)/2)*19}" class="l">${s}</text>`).join('')}</g>`}});
+ return`<svg class="br" viewBox="0 0 ${W} ${y+6}" style="min-width:${Math.round(W*.78)}px;max-width:${Math.round(W*1.1)}px">${L}${N}</svg>`}
+function brmap(){
+ const chips=[...BL.map((g,i)=>['f'+i,g.root[1]]),...GR.map((g,i)=>['g'+i,g[0]])];
+ $('#v-map').innerHTML=`<p class="m" style="margin:10px 0 4px">기본방에서 갈라지기</p><div class="chips">${chips.slice(0,BL.length).map(([k,t])=>`<button data-br="${k}">${t}</button>`).join('')}</div><p class="m" style="margin:8px 0 4px">치법으로 보기 (언제 쓰나)</p><div class="chips">${chips.slice(BL.length).map(([k,t])=>`<button data-br="${k}">${t}</button>`).join('')}</div><div id="brbox"></div>`;
+ const show_=k=>{$$('[data-br]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.br===k));const i=+k.slice(1),fam=k[0]==='f',t=fam?famTree(i):grTree(i);
+  const names=[];const walk=n=>{if(n.k&&!names.includes(n.k))names.push(n.k);n.c.forEach(walk)};walk(t);
+  $('#brbox').innerHTML=`<h2>${fam?BL[i].t:GR[i][0]}</h2>${fam?`<p class="why">${BL[i].why}</p>`:''}<div class="bwrap" tabindex="0">${drawTree(t)}</div><p class="m"><i class="dot g"></i>강명기 정리본에 「언제 쓰나」가 있는 처방 <i class="dot p"></i>올려주신 구성 자료의 가감방. 칸을 누르면 설명이 열리고, 좁은 화면은 옆으로 밀어 보세요.</p>
+  <h3>언제 어떤 방제를 쓰나</h3><div class="scroll"><table><tbody>${names.map(n=>`<tr><th><button class="f" data-k="${n}">${n}</button></th><td>${KM[n]?KM[n].w+(KM[n].g?`<small>${KM[n].g}</small>`:''):(byName(n)?.d||'')+'<small>구성 자료 기준</small>'}</td></tr>`).join('')}</tbody></table></div>`};
+ $$('[data-br]').forEach(b=>b.onclick=()=>show_(b.dataset.br));show_('f0')}
+// ── 언제 쓰나
+function when(){
+ $('#v-kw').innerHTML=`<h2>주증으로 방제 찾기</h2><div class="bar"><input type="search" id="kq" placeholder="증상·처방 (예: 불면, 설사, 땀)" aria-label="증상이나 처방 찾기"></div><div id="kr"></div>
+ <h2>금기 (강명기 정리본)</h2><ul class="fix"><li><b>임부 금기</b> 「대도혈소마생단」: 대승기탕·도핵승기탕·혈부축어탕·소활락단·마자인환·생화탕·단삼음</li><li><b>임부 신용</b> 「평팔계」: 평위산·팔정산·계지복령환</li><li><b>표증 금기</b> 「이중생도백」: 이중환·생맥산·도핵승기탕·백합고금탕</li><li><b>열증 금기</b>: 인삼패독산·계지탕·사역탕</li><li><b>표리동시</b> 「곽오시」: 곽향정기산·오령산·시갈해기탕</li></ul>
+ <h2>헷갈리는 감별</h2><ul class="fix"><li><b>불면 네 갈래</b>: 심비양허 귀비탕 · 심신불교 황련아교탕 · 간화 용담사간탕 · 위기불화 보화환</li><li><b>발열 세 갈래</b>: 갈증이면 음허, 어지러우면 혈허, 피곤할 때면 기허(보중익기탕)</li><li><b>간화와 간양상항</b>: 입이 쓰고 황태·현삭이면 용담사간탕, 두통·어지럼에 마른 설태·현세삭이면 천마구등음</li><li><b>대장 습열</b>: 이급후중이 있으면 백두옹탕, 출혈이 주증이면 괴화산</li></ul>
+ <h2>병이 깊어지고 갈라지는 순서</h2><div id="v-chain"></div>`;
+ const draw=()=>{const q=$('#kq').value.trim(),l=Object.entries(KM).filter(([n,k])=>!q||(n+k.w+k.g).includes(q));
+  $('#kr').innerHTML=`<p class="m">${l.length}개</p><div class="scroll"><table><tbody>${l.map(([n,k])=>`<tr><th><button class="f" data-k="${n}">${n}</button></th><td>${k.w}${k.g?`<small>${k.g}</small>`:''}${k.x?`<small class="j">금기·주의: ${k.x}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`};
+ $('#kq').oninput=draw;draw();chain()}
+
+// ── 블록표
+let hide=false;
+function blocks(){
+ $('#v-block').innerHTML=`<div class="bar"><label><input type="checkbox" id="hide"> 끼운 약 가리고 맞혀 보기</label>
+ <span class="key"><i class="t base">기본 블록</i><i class="t add">끼운 약</i><i class="t up">늘린 약 ↑</i><i class="t del">뺀 약</i></span></div>
+ <nav class="jump">${BL.map((g,i)=>`<button data-j="${i}">${g.root[1]}</button>`).join('')}</nav>`+
+ BL.map((g,i)=>{const r=B[g.root[0]];return`<section class="fam" id="g${i}"><h2>${g.t}</h2><p class="why">${g.why}</p>
+ <div class="rootrow">${fb(r.id)}<div class="tiles">${r.h.map(h=>tile(h,'base')).join('')}</div></div>
+ ${g.v.map(([cap,l])=>`<h3>${cap}</h3><div class="scroll"><table><thead><tr><th>처방</th><th>바꾼 블록</th><th>이럴 때</th></tr></thead><tbody>${l.map(x=>{const b=B[x[0]];return`<tr><th>${fb(b.id)}${b.par!==r.id?`<small>← ${B[b.par].k}</small>`:''}</th><td><div class="tiles">${b.add.map(h=>tile(h,'add')).join('')}${b.up.map(h=>tile(h,'up')).join('')}${b.del.map(h=>tile(h,'del')).join('')}</div></td><td>${b.d}</td></tr>`}).join('')}</tbody></table></div>`).join('')}</section>`}).join('');
+ $('#hide').checked=hide;$('#hide').onchange=e=>{hide=e.target.checked;$('#v-block').classList.toggle('hid',hide);$$('#v-block .seen').forEach(x=>x.classList.remove('seen'))};
+ $$('[data-j]').forEach(b=>b.onclick=()=>$('#g'+b.dataset.j).scrollIntoView({behavior:'smooth'}));
+}
+// ── 꿰기
+function chain(){$('#v-chain').innerHTML=`<p class="why">위에서 아래로 병이 깊어지거나 갈라지는 길입니다. 신호를 보고 처방을 떠올린 뒤 눌러 확인하세요.</p>`+CH.map(([t,l])=>`<section class="fam"><h2>${t}</h2><div class="scroll"><table class="ch"><thead><tr><th>병리</th><th>신호</th><th>처방</th></tr></thead><tbody>${l.map(([a,s,ids])=>`<tr><th>${a}</th><td>${s}</td><td>${ids.map(i=>fb(i)).join(' ')}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
+const CP={'기허':'비기허','습':'습','기함':'중기하함','혈허':'간혈허','음허':'신음허','양허':'신양허','풍한 (땀 남)':'풍한','풍한 (땀 없음)':'풍한','풍열':'풍열','간기울결':'간기울결'};
+function chainPts(k){const r=PT.find(x=>x[0]===CP[k]);return r?r[1].split(',').map(n=>pt(n)).join(''):''}
+// ── 83방
+const CATS=[...new Set(Object.values(F).map(f=>f.c))];
+function list(){$('#v-list').innerHTML=`<div class="bar"><input type="search" id="q83" placeholder="처방·약재·증상 (예: 황기, 불면, Gui Zhi)" aria-label="처방 찾기"><select id="c83" aria-label="분류"><option value="">모든 분류</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div id="r83"></div>`;
+ const draw=()=>{const q=$('#q83').value.trim().toLowerCase(),c=$('#c83').value;
+  const l=Object.values(F).filter(f=>(!c||f.c===c)&&(!q||(f.k+f.p+f.d+f.h.join(',')).toLowerCase().includes(q)));
+  $('#r83').innerHTML=`<p class="m">${l.length}개</p>`+CATS.map(cat=>{const x=l.filter(f=>f.c===cat);return x.length?`<h3>${cat}</h3><div class="scroll"><table><tbody>${x.map(f=>`<tr><th><button class="f" data-f="${f.n}">${f.n}. ${f.k}</button><small>${f.p}</small></th><td><b class="j">군</b> ${f.r[0].join('·')}</td><td>${f.d}</td></tr>`).join('')}</tbody></table></div>`:''}).join('')};
+ $('#q83').oninput=draw;$('#c83').onchange=draw;draw()}
+// ── 본초
+const HC=[...new Set(Object.values(H).map(h=>h.c))];
+function herbs(){$('#v-herb').innerHTML=`<p class="why">기운을 먼저 봅니다: 차고 더움, 올리고 내림, 흩고 거둠, 보하고 사함, 말리고 적심. 숫자는 83방에 들어간 횟수입니다.</p><div class="bar"><input type="search" id="qh" placeholder="약재·작용 (예: 지혈, Huang Qi)" aria-label="약재 찾기"></div><div id="rh"></div>`;
+ const draw=()=>{const q=$('#qh').value.trim().toLowerCase();const l=Object.values(H).filter(h=>!q||(h.k+h.p+h.c+h.q+h.d).toLowerCase().includes(q));
+  const top=Object.values(H).sort((a,b)=>cnt(b.k)-cnt(a.k)).slice(0,15);
+  $('#rh').innerHTML=(q?'':`<h3>83방에 가장 많이 든 15가지</h3><div class="tiles">${top.map(h=>`<button class="t base" data-h="${h.k}">${h.k} ${cnt(h.k)}</button>`).join('')}</div>`)+HC.map(c=>{const x=l.filter(h=>h.c===c);return x.length?`<h3>${c}</h3><div class="hg">${x.map(h=>`<button data-h="${h.k}"><b>${h.k}</b><span>${h.q}</span><em>${cnt(h.k)||''}</em></button>`).join('')}</div>`:''}).join('')};
+ $('#qh').oninput=draw;draw()}
+// ── 상세
+const dlg=$('#dlg'),hist=[];
+const roles=['군','신','좌','사'];
+const herbRows=hs=>`<div class="scroll"><table class="hr"><tbody>${hs.map(h=>`<tr><th>${tile(h)}</th><td>${H[h]?`<small>${H[h].q}</small>${H[h].d}`:''}</td></tr>`).join('')}</tbody></table></div>`;
+const roleTable=f=>`<h3>군신좌사</h3><table class="ro"><tbody>${f.r.map((x,i)=>x.length?`<tr><th class="r${i}">${roles[i]}</th><td><div class="tiles">${x.map(h=>tile(h)).join('')}</div></td></tr>`:'').join('')}</tbody></table>`;
+function blockDiff(b){if(!b.par)return'';const P=B[b.par];return`<h3>블록 끼우기</h3><p class="m">${fb(P.id)} 에서</p><div class="tiles">${P.h.map(h=>tile(h,b.del.includes(h)?'del':b.up.includes(h)?'up':'base')).join('')}${b.add.map(h=>tile(h,'add')).join('')}</div>`}
+const kids=id=>Object.values(B).filter(b=>b.par===id);
+function show(kind,key){
+ let h='';
+ if(kind==='k'){const o=byName(key);if(o)return o.id?show('b',o.id):show('f',o.n);h=`<h2>${key}</h2>${kmBox(key)}`}
+ else if('mvp'.includes(kind))h=showAcu(kind,key);
+ else if(kind==='f'){const f=F[key],b=Object.values(B).find(x=>x.n===f.n);
+  h=`<p class="m">${f.n}번 · ${f.c}</p><h2>${f.k}</h2><p class="py">${f.p}</p><p class="lead">${f.d}</p>${kmBox(f.k)}${b?`<p>${b.d}</p>`+blockDiff(b):''}${roleTable(f)}<p class="m">군신좌사 표는 HB Kim 83방 위계표 기준이라, 생강·대조처럼 블록 그림에 없는 약이 함께 적힐 수 있습니다.</p><h3>약 하나씩</h3>${herbRows(f.h)}${b&&kids(b.id).length?`<h3>여기서 갈라지는 처방</h3><p>${kids(b.id).map(x=>fb(x.id)).join(' ')}</p>`:''}`}
+ else if(kind==='b'){const b=B[key];if(b.n)return show('f',b.n);
+  h=`<p class="m">${BL[b.g].t} · 83방 밖의 변방</p><h2>${b.k}</h2><p class="lead">${b.d}</p>${kmBox(b.k)}${blockDiff(b)}<h3>전체 구성</h3>${herbRows(b.h)}${kids(b.id).length?`<h3>여기서 갈라지는 처방</h3><p>${kids(b.id).map(x=>fb(x.id)).join(' ')}</p>`:''}`}
+ else{const x=H[key],u=USE[key]||[];
+  h=`<p class="m">${x.c}</p><h2>${x.k}</h2><p class="py">${x.p}</p><p class="lead">${x.d}</p><p><b>기운</b> ${x.q}</p><h3>이 약이 든 83방 (${cnt(key)})</h3><p>${u.filter(y=>y[0]==='f').map(y=>{const f=F[y[1]],i=f.r.findIndex(r=>r.includes(key));return`<button class="f" data-f="${f.n}">${f.k} <small>${roles[i]}</small></button>`}).join(' ')||'없음'}</p>${u.some(y=>y[0]==='b')?`<h3>변방</h3><p>${u.filter(y=>y[0]==='b').map(y=>fb(y[1])).join(' ')}</p>`:''}`}
+ $('#body').innerHTML=h;$('#back').hidden=hist.length<2;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+}
+function open_(k,v){hist.push([k,v]);show(k,v)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-h],[data-f],[data-b],[data-m],[data-p],[data-v],[data-k]');if(!t)return;
+ if(hide&&t.matches('#v-block .add,#v-block .up,#v-block .del')&&!t.classList.contains('seen')){t.classList.add('seen');return}
+ if(t.dataset.k){open_('k',t.dataset.k)}else if(t.dataset.h){if(H[t.dataset.h])open_('h',t.dataset.h)}else if(t.dataset.m)open_('m',t.dataset.m);else if(t.dataset.p)open_('p',t.dataset.p);else if(t.dataset.v)open_('v',t.dataset.v);else if(t.dataset.f)open_('f',+t.dataset.f);else open_('b',t.dataset.b)});
+$('#back').onclick=()=>{hist.pop();show(...hist[hist.length-1])};
+$('#close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>hist.length=0);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const V=['map','kw','block','list','herb','note'];
+let cur='map';document.querySelectorAll('#tabs a').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();cur=x.getAttribute('href').slice(1);route()}));
+function route(){const v=cur;V.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));scrollTo(0,0)}
+blocks();brmap();when();list();herbs();route();
+</script></body></html>
