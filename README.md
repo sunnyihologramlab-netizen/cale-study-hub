@@ -10,3 +10,11 @@ Static study materials for the California Acupuncture Licensing Exam (CALE), pub
 Everything is plain HTML/CSS/JS with no backend. Study progress and checklists are stored only in the browser's `localStorage`. The recorded audio files are not included in this repository; the notes app falls back to the device's speech synthesis voice.
 
 This is a public repository. Only study material with no personal data is published here.
+
+## Publishing
+
+GitHub Pages is served from the `gh-pages` branch at `/` (kept identical to `main`). After changing files on `main`, update both branches:
+
+    git push origin main && git push origin main:gh-pages
+
+Live site: https://sunnyihologramlab-netizen.github.io/cale-study-hub/
