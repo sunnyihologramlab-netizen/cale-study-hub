@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CALE 공부 자료실</title>
+<meta name="description" content="캘리포니아 침구사 면허시험(CALE) 공부 자료 3종: 암기노트 앱, 77일 공부 일정표, 관통 훈련법.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">CALE · California Acupuncture Licensing Exam · 2027. 3. 13.</p>
+    <h1>CALE 공부 자료실</h1>
+    <p class="lead">암기노트·일정표·관통 훈련법을 어디서든 한 곳에서 엽니다.</p>
+    <div class="row">
+      <span class="badge red" id="dday">시험까지</span>
+      <span class="badge" id="today">오늘</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cards">
+    <a class="card" href="notes/">
+      <span class="num">01</span>
+      <span class="tag">매일</span>
+      <h2>암기노트 앱</h2>
+      <p>오늘 외울 주제, 38개 주제 노트, 카드·문제·모의시험·찾기. 날짜별 일정과 오답 기록이 이 브라우저에 쌓입니다.</p>
+      <span class="go">암기노트 열기</span>
+    </a>
+
+    <a class="card" href="schedule/">
+      <span class="num">02</span>
+      <span class="tag">77일</span>
+      <h2>공부 일정표</h2>
+      <p>매일 할 일 체크, 주별 점검, 관통 지도·관통 사례·엑셀 대조까지 5개 탭. 검색·필터와 체크·메모 저장을 지원합니다.</p>
+      <span class="go">일정표 열기</span>
+    </a>
+
+    <a class="card" href="guide/">
+      <span class="num">03</span>
+      <span class="tag">한 번 읽기</span>
+      <h2>관통 훈련법</h2>
+      <p>환자 한 명을 원인부터 안전까지 일곱 칸으로 꿰는 법. PDF 4쪽을 바로 보거나 내려받습니다.</p>
+      <span class="go">관통 훈련법 보기</span>
+    </a>
+  </div>
+
+  <section class="note" aria-label="안내">
+    <h2>쓰기 전에</h2>
+    <ul>
+      <li>학습 기록(읽음·카드·문제·체크·메모)은 <b>이 브라우저에만</b> 저장됩니다. 기기를 바꾸거나 시크릿 창을 쓰면 이어지지 않습니다.</li>
+      <li>전에 Claude 아티팩트에서 쓴 기록은 이 사이트로 넘어오지 않습니다.</li>
+      <li>녹음 음성 파일(14MB)은 사이트에 넣지 않았습니다. 암기노트에서 「듣기」를 누르면 <b>휴대폰 기본 음성</b>으로 읽어 줍니다.</li>
+      <li><b>공개 사이트</b>입니다. 주소를 아는 사람은 누구나 볼 수 있습니다.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>CALE Study Hub</span>
+    <span>암기노트 · 일정표 · 관통 훈련법</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var exam = new Date(2027, 2, 13, 9, 0, 0); // 2027-03-13 09:00 (KST)
+  var now = new Date();
+  var d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var e0 = new Date(exam.getFullYear(), exam.getMonth(), exam.getDate());
+  var n = Math.round((e0 - d0) / 86400000);
+  var dd = document.getElementById('dday');
+  dd.textContent = n > 0 ? ('시험까지 D-' + n) : (n === 0 ? '오늘 시험' : ('시험 후 D+' + (-n)));
+  var wd = ['일','월','화','수','목','금','토'][now.getDay()];
+  document.getElementById('today').textContent = now.getMonth()+1 + '/' + now.getDate() + ' (' + wd + ')';
+})();
+</script>
+</body>
+</html>
